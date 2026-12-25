@@ -832,12 +832,14 @@
             'Delivered'
         ];
 
-        const CATEGORY_EMOJIS = {
-            'Vegetables': '🥕',
-            'Leafy Greens': '🥬',
-            'Fruits': '🍎',
-            'Herbs & Spices': '🌿',
-            'Boxes & Bundles': '🧺'
+        // Product photography is served from Unsplash. Keep category fallbacks so
+        // farmer-added products also receive a relevant photograph automatically.
+        const CATEGORY_IMAGES = {
+            'Vegetables': 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=1000&q=85',
+            'Leafy Greens': 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=1000&q=85',
+            'Fruits': 'https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=1000&q=85',
+            'Herbs & Spices': 'https://images.unsplash.com/photo-1500651230702-0e2d8a49d4ad?auto=format&fit=crop&w=1000&q=85',
+            'Boxes & Bundles': 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1000&q=85'
         };
 
         const DEFAULT_PRODUCTS = [
@@ -847,7 +849,7 @@
                 category: 'Boxes & Bundles',
                 price: 399,
                 unit: '5 kg Box',
-                emoji: '🧺',
+                image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1000&q=85',
                 desc: 'A versatile mix of the freshest vegetables and seasonal staples picked at dawn.'
             },
             {
@@ -856,7 +858,7 @@
                 category: 'Leafy Greens',
                 price: 85,
                 unit: '3 Bunches',
-                emoji: '🥬',
+                image: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=1000&q=85',
                 desc: 'Crisp, sunrise-cut leafy greens rinsed clean and packed cool for peak nutrition.'
             },
             {
@@ -865,7 +867,7 @@
                 category: 'Vegetables',
                 price: 160,
                 unit: '2 kg Pack',
-                emoji: '🥕',
+                image: 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=1000&q=85',
                 desc: 'Freshly dug carrots, potatoes, beets, and onions—earthy, dense, and long-lasting.'
             },
             {
@@ -874,7 +876,7 @@
                 category: 'Fruits',
                 price: 290,
                 unit: '2 kg Pack',
-                emoji: '🍎',
+                image: 'https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=1000&q=85',
                 desc: 'Tree-ripened seasonal fruits harvested gently and delivered straight without cold storage.'
             }
         ];
@@ -1099,13 +1101,18 @@
             const container = document.getElementById('product-cards-container');
             container.innerHTML = filtered.map(p => `
                 <div class="bg-white border border-cream-200 rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
-                    <div class="h-36 bg-gradient-to-br from-forest-50 via-cream-100 to-forest-100 p-4 flex flex-col justify-between">
-                        <div class="flex justify-between items-start gap-2">
-                            <span class="bg-white/90 text-forest-800 text-[10px] font-bold px-2.5 py-1 rounded-full shadow-xs">${p.category}</span>
-                            <span class="bg-forest-700/10 text-forest-800 text-[10px] font-semibold px-2 py-0.5 rounded-md">${p.unit}</span>
-                        </div>
-                        <div class="w-14 h-14 rounded-2xl bg-white/90 shadow-xs flex items-center justify-center text-3xl mx-auto">
-                            ${p.emoji || CATEGORY_EMOJIS[p.category] || '🌿'}
+                    <div class="h-36 relative overflow-hidden bg-forest-50">
+                        <img
+                            src="${p.image || CATEGORY_IMAGES[p.category] || CATEGORY_IMAGES['Boxes & Bundles']}"
+                            alt="Fresh ${p.name}"
+                            loading="lazy"
+                            class="w-full h-full object-cover"
+                            onerror="this.onerror=null;this.src='${CATEGORY_IMAGES['Boxes & Bundles']}'"
+                        />
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-black/10"></div>
+                        <div class="absolute inset-x-0 top-0 p-4 flex justify-between items-start gap-2">
+                            <span class="bg-white/95 text-forest-800 text-[10px] font-bold px-2.5 py-1 rounded-full shadow-xs">${p.category}</span>
+                            <span class="bg-white/90 text-forest-800 text-[10px] font-semibold px-2 py-0.5 rounded-md">${p.unit}</span>
                         </div>
                     </div>
                     <div class="p-4 flex-grow flex flex-col justify-between">
@@ -1518,7 +1525,7 @@
             const price = Number(document.getElementById('prod-price').value);
             const unit = document.getElementById('prod-unit').value.trim();
             if (!name || !Number.isFinite(price) || price <= 0 || !unit) return showToast('Enter a valid name, positive price and unit.');
-            const product = { id:'PRD-' + Date.now(), farmerId:CLOUD.farmerId || 'DEMO-FARMER', name, category, price, unit, emoji:CATEGORY_EMOJIS[category] || '🌿', desc:`Freshly harvested ${name.toLowerCase()} delivered within 6 hours of picking.`, active:true };
+            const product = { id:'PRD-' + Date.now(), farmerId:CLOUD.farmerId || 'DEMO-FARMER', name, category, price, unit, image:CATEGORY_IMAGES[category] || CATEGORY_IMAGES['Boxes & Bundles'], desc:`Freshly harvested ${name.toLowerCase()} delivered within 6 hours of picking.`, active:true };
             if (cloudConfigured()) {
                 try { await cloudPost('createProduct', product); showToast('Product submitted to DawnPick cloud. Refreshing shared catalog…'); setTimeout(refreshCloudData, 1800); }
                 catch(err) { return showToast(formatCloudError(err)); }
