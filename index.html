@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DawnPick | Picked at Dawn. On Your Table in 6 Hours.</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232a5135'/%3E%3Cpath d='M12 43h40M17 43a15 15 0 0 1 30 0' fill='none' stroke='%23fbbf24' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 12v7M17 20l5 5M47 20l-5 5M32 28c-7-7-15-1-12 6 7 1 12-1 12-6Zm0 0c7-7 15-1 12 6-7 1-12-1-12-6Z' fill='%23fbbf24' stroke='%23fbbf24' stroke-linejoin='round' stroke-width='1.5'/%3E%3C/svg%3E">
+    <meta name="theme-color" content="#2a5135">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Playfair Display -->
@@ -228,7 +230,7 @@
                         <i data-lucide="radar" class="w-3.5 h-3.5"></i> Live Order &amp; Freshness Verifier
                     </span>
                     <h2 class="font-serif text-3xl font-bold text-forest-900">Track Your Order &amp; Harvest Proof</h2>
-                    <p class="text-sm text-forest-600 mt-1">Look up your Order ID (e.g., DP-ORD-1001) or inspect the linked 6-Hour Harvest batch.</p>
+                    <p class="text-sm text-forest-600 mt-1">Look up your Order ID or inspect a linked 6-Hour Harvest batch.</p>
                     <p class="text-xs text-forest-600 mt-2">Proof combines a harvest timestamp + QR label, optional harvest photo/video, WhatsApp live location during transit, and an optional vehicle GPS trip link.</p>
                 </div>
 
@@ -248,7 +250,7 @@
                     <div class="bg-white border border-cream-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row gap-3">
                         <div class="relative flex-grow">
                             <i data-lucide="package" class="w-4 h-4 text-forest-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="order-track-input" value="DP-ORD-1001" placeholder="Enter Order ID (e.g., DP-ORD-1001)"
+                            <input type="text" id="order-track-input" value="" placeholder="Enter your Order ID"
                                    class="w-full pl-10 pr-4 py-2.5 bg-cream-50 border border-cream-200 rounded-xl text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-forest-500">
                         </div>
                         <button onclick="verifyOrder()" class="bg-forest-700 hover:bg-forest-800 text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition-all flex items-center justify-center gap-2 shrink-0">
@@ -256,18 +258,12 @@
                         </button>
                     </div>
 
-                    <!-- Demo & Recent Order Chips -->
-                    <div class="flex flex-wrap items-center gap-2 text-xs">
-                        <span class="text-forest-600 font-medium">Demo &amp; Recent Orders:</span>
-                        <div id="order-chips-container" class="flex flex-wrap gap-2"></div>
-                    </div>
-
                     <!-- Order Tracking Card -->
                     <div id="order-result-card" class="bg-white border border-cream-200 rounded-3xl overflow-hidden shadow-md">
                         <div class="bg-forest-800 text-cream-50 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div>
                                 <div class="flex flex-wrap items-center gap-2 mb-1">
-                                    <span id="ord-res-id" class="font-mono font-bold text-lg bg-white/15 px-2.5 py-0.5 rounded-lg">DP-ORD-1001</span>
+                                    <span id="ord-res-id" class="font-mono font-bold text-lg bg-white/15 px-2.5 py-0.5 rounded-lg"></span>
                                     <span id="ord-res-status-badge" class="bg-amber-400/20 text-amber-200 border border-amber-300/30 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
                                         Harvest Linked
                                     </span>
@@ -321,9 +317,9 @@
                                         <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-forest-700 text-white px-2 py-0.5 rounded-full">
                                             <i data-lucide="shield-check" class="w-3 h-3"></i> Linked Harvest Batch
                                         </span>
-                                        <span id="ord-linked-batch-code" class="font-mono font-bold text-sm text-forest-900">DP-2026-B01</span>
+                                        <span id="ord-linked-batch-code" class="font-mono font-bold text-sm text-forest-900"></span>
                                     </div>
-                                    <p id="ord-linked-batch-meta" class="text-xs text-forest-700">Elapsed: 4 hrs 45 mins • Verified Under 6 Hours</p>
+                                    <p id="ord-linked-batch-meta" class="text-xs text-forest-700">Enter an order ID to view its linked harvest batch.</p>
                                 </div>
                                 <button onclick="jumpToLinkedBatch()" class="bg-white hover:bg-forest-100 border border-forest-300 text-forest-800 font-semibold text-xs px-4 py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 shrink-0">
                                     <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Inspect 6-Hr Proof
@@ -339,7 +335,7 @@
                     <div class="bg-white border border-cream-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row gap-3">
                         <div class="relative flex-grow">
                             <i data-lucide="scan-line" class="w-4 h-4 text-forest-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="batch-input" value="DP-2026-B01" placeholder="Enter Batch ID (e.g., DP-2026-B01)"
+                            <input type="text" id="batch-input" value="" placeholder="Enter Batch ID"
                                    class="w-full pl-10 pr-4 py-2.5 bg-cream-50 border border-cream-200 rounded-xl text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-forest-500">
                         </div>
                         <button onclick="verifyBatch()" class="bg-forest-700 hover:bg-forest-800 text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition-all flex items-center justify-center gap-2 shrink-0">
@@ -359,7 +355,7 @@
                         <div class="bg-forest-700 text-cream-50 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div>
                                 <div class="flex flex-wrap items-center gap-2 mb-1">
-                                    <span id="res-batch-code" class="font-mono font-bold text-lg bg-white/15 px-2.5 py-0.5 rounded-lg">DP-2026-B01</span>
+                                    <span id="res-batch-code" class="font-mono font-bold text-lg bg-white/15 px-2.5 py-0.5 rounded-lg"></span>
                                     <span id="res-status-badge" class="bg-green-400/20 text-green-200 border border-green-400/30 text-[11px] font-semibold px-2.5 py-0.5 rounded-full flex items-center gap-1">
                                         <i data-lucide="check-circle-2" class="w-3 h-3"></i> Verified Under 6 Hours
                                     </span>
@@ -368,7 +364,7 @@
                             </div>
                             <div class="bg-white/10 backdrop-blur-sm rounded-2xl px-4 py-2.5 text-left sm:text-right border border-white/15 shrink-0">
                                 <p class="text-[10px] uppercase tracking-wider text-cream-200">Elapsed Time</p>
-                                <p id="res-elapsed-time" class="text-xl font-bold text-amber-300">4 hrs 45 mins</p>
+                                <p id="res-elapsed-time" class="text-xl font-bold text-amber-300">—</p>
                             </div>
                         </div>
 
@@ -380,7 +376,7 @@
                             </div>
                             <div class="relative pt-2 pb-10">
                                 <div class="h-2.5 bg-cream-200 rounded-full overflow-hidden">
-                                    <div id="res-route-bar" class="h-full bg-gradient-to-r from-forest-600 to-green-500 rounded-full transition-all duration-700" style="width: 100%;"></div>
+                                    <div id="res-route-bar" class="h-full bg-gradient-to-r from-forest-600 to-green-500 rounded-full transition-all duration-700" style="width: 0%;"></div>
                                 </div>
                                 <div class="grid grid-cols-4 gap-1 absolute top-0 left-0 right-0 -mt-0.5">
                                     <div class="flex flex-col items-start">
@@ -776,13 +772,13 @@
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-forest-500">Tracking ID:</span>
                         <div class="flex items-center gap-1.5">
-                            <span id="confirm-order-id" class="font-mono font-bold text-sm text-forest-900 bg-forest-50 px-2 py-0.5 rounded-md border border-forest-200">DP-ORD-1001</span>
+                            <span id="confirm-order-id" class="font-mono font-bold text-sm text-forest-900 bg-forest-50 px-2 py-0.5 rounded-md border border-forest-200"></span>
                             <button onclick="copyConfirmedOrderId()" class="text-[11px] font-semibold text-forest-700 hover:text-forest-900 underline">Copy ID</button>
                         </div>
                     </div>
                     <div class="flex justify-between">
                         <span class="text-forest-500">Linked Batch:</span>
-                        <span id="confirm-batch-id" class="font-mono font-semibold text-forest-800">DP-2026-B01</span>
+                        <span id="confirm-batch-id" class="font-mono font-semibold text-forest-800"></span>
                     </div>
                     <div class="flex justify-between">
                         <span class="text-forest-500">Delivery Window:</span>
@@ -832,10 +828,10 @@
 
     <!-- ==================== APPLICATION LOGIC ==================== -->
     <script>
-        const STORAGE_PRODUCTS_KEY = 'dawnpick_products_v1';
-        const STORAGE_BATCHES_KEY  = 'dawnpick_batches_v1';
-        const STORAGE_ORDERS_KEY   = 'dawnpick_orders_v2';
-        const STORAGE_ORDER_SEQ_KEY = 'dawnpick_order_seq_v1';
+        const STORAGE_PRODUCTS_KEY = 'dawnpick_products_v2';
+        const STORAGE_BATCHES_KEY  = 'dawnpick_batches_v2';
+        const STORAGE_ORDERS_KEY   = 'dawnpick_orders_v3';
+        const STORAGE_ORDER_SEQ_KEY = 'dawnpick_order_seq_v2';
 
         const ORDER_STAGES = [
             'Order Placed',
@@ -855,108 +851,14 @@
             'Boxes & Bundles': 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1000&q=85'
         };
 
-        const DEFAULT_PRODUCTS = [
-            {
-                id: 'seasonal-harvest-box',
-                name: 'Seasonal Harvest Box',
-                category: 'Boxes & Bundles',
-                price: 399,
-                unit: '5 kg Box',
-                image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1000&q=85',
-                desc: 'A versatile mix of the freshest vegetables and seasonal staples picked at dawn.'
-            },
-            {
-                id: 'fresh-leafy-greens',
-                name: 'Fresh Leafy Greens Bundle',
-                category: 'Leafy Greens',
-                price: 85,
-                unit: '3 Bunches',
-                image: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=1000&q=85',
-                desc: 'Crisp, sunrise-cut leafy greens rinsed clean and packed cool for peak nutrition.'
-            },
-            {
-                id: 'root-vegetables-pack',
-                name: 'Farm-Fresh Root Vegetables',
-                category: 'Vegetables',
-                price: 160,
-                unit: '2 kg Pack',
-                image: 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=1000&q=85',
-                desc: 'Freshly dug carrots, potatoes, beets, and onions—earthy, dense, and long-lasting.'
-            },
-            {
-                id: 'orchard-fruits-pack',
-                name: 'Crisp Orchard Fruits Pack',
-                category: 'Fruits',
-                price: 290,
-                unit: '2 kg Pack',
-                image: 'https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=1000&q=85',
-                desc: 'Tree-ripened seasonal fruits harvested gently and delivered straight without cold storage.'
-            }
-        ];
+        // No seeded products, batches or customer orders. The catalogue starts empty
+        // and is populated only from the connected Google Sheets backend.
+        let PRODUCTS = [];
+        let BATCHES = {};
+        let ORDERS = [];
+        let orderSeq = 1;
 
-        const DEFAULT_BATCHES = {
-            'DP-2026-B01': {
-                code: 'DP-2026-B01',
-                type: 'Mixed Seasonal Harvest',
-                elapsed: '4 hrs 45 mins',
-                progress: 100,
-                status: 'Demo Record — Under 6 Hours',
-                timestampSource: 'Sample data (not independently verified)',
-                farmLocation: 'Sample farm location',
-                notes: 'Harvested at dawn, sorted by quality grade, packed in ventilated crates, and delivered straight to customers within the 6-hour promise.',
-                events: [
-                    { time: '04:30 AM', title: 'Dawn Harvest', desc: 'Produce picked fresh at sunrise and logged with live timestamp.', done: true },
-                    { time: '05:45 AM', title: 'Packing & QC', desc: 'Cleaned, weighed, quality checked, and sealed with QR batch labels.', done: true },
-                    { time: '06:30 AM', title: 'In Transit', desc: 'Direct delivery vehicle dispatched straight from farm to customers.', done: true },
-                    { time: '09:15 AM', title: 'Delivered Fresh', desc: 'Arrived within 4 hrs 45 mins—well inside the 6-hour guarantee.', done: true }
-                ]
-            }
-        };
 
-        const DEFAULT_ORDERS = [
-            {
-                id: 'DP-ORD-1001',
-                name: 'Avery Morgan',
-                phone: '9876543210',
-                address: '18 Cedar Lane, Apt 204',
-                items: '1x Seasonal Harvest Box, 1x Fresh Leafy Greens Bundle',
-                slot: 'Morning (7–9 AM)',
-                payment: 'UPI / Pay on Delivery',
-                batchId: 'DP-2026-B01',
-                status: 'Packed & Labeled',
-                total: 484,
-                createdAt: '05:10 AM',
-                history: [
-                    { stage: 'Order Placed', time: '05:10 AM', note: 'Order confirmed and queued for dawn dispatch.' },
-                    { stage: 'Harvest Linked', time: '05:35 AM', note: 'Linked to harvest batch DP-2026-B01.' },
-                    { stage: 'Packed & Labeled', time: '06:15 AM', note: 'Sorted into ventilated crate with QR freshness sticker.' }
-                ]
-            },
-            {
-                id: 'DP-ORD-1002',
-                name: 'Samira Nair',
-                phone: '9812345678',
-                address: '9 Oak Park View, Block A',
-                items: '1x Crisp Orchard Fruits Pack',
-                slot: 'Mid-Morning (9–11 AM)',
-                payment: 'Paid Online (Demo)',
-                batchId: 'DP-2026-B01',
-                status: 'Out for Delivery',
-                total: 290,
-                createdAt: '05:25 AM',
-                history: [
-                    { stage: 'Order Placed', time: '05:25 AM', note: 'Order confirmed.' },
-                    { stage: 'Harvest Linked', time: '05:45 AM', note: 'Linked to harvest batch DP-2026-B01.' },
-                    { stage: 'Packed & Labeled', time: '06:20 AM', note: 'Packed and sealed.' },
-                    { stage: 'Out for Delivery', time: '07:05 AM', note: 'Dispatched on direct farm-to-door route.' }
-                ]
-            }
-        ];
-
-        let PRODUCTS = JSON.parse(localStorage.getItem(STORAGE_PRODUCTS_KEY)) || DEFAULT_PRODUCTS;
-        let BATCHES  = JSON.parse(localStorage.getItem(STORAGE_BATCHES_KEY))  || DEFAULT_BATCHES;
-        let ORDERS   = JSON.parse(localStorage.getItem(STORAGE_ORDERS_KEY))   || DEFAULT_ORDERS;
-        let orderSeq = Number(localStorage.getItem(STORAGE_ORDER_SEQ_KEY)) || 1003;
 
         let cart = [];
         let activeCategory = 'All';
@@ -1034,6 +936,9 @@
 
         // ---------- INIT ----------
         document.addEventListener('DOMContentLoaded', () => {
+            // Clear only legacy seeded demo data from previous builds. Cloud connection
+            // settings are deliberately preserved; the farmer token remains session-only.
+            ['dawnpick_products_v1','dawnpick_batches_v1','dawnpick_orders_v2','dawnpick_order_seq_v1'].forEach(k => localStorage.removeItem(k));
             if (CLOUD.apiUrl) document.getElementById('cloud-api-url').value = CLOUD.apiUrl;
             if (CLOUD.farmerId) document.getElementById('cloud-farmer-id').value = CLOUD.farmerId;
             // Access token is session-only and is deliberately not persisted to LocalStorage.
@@ -1379,7 +1284,7 @@
             const code = document.getElementById('order-track-input').value.trim().toUpperCase();
             const order = ORDERS.find(o => o.id.toUpperCase() === code);
             if (!order) {
-                showToast(`Order "${code}" not found. Try DP-ORD-1001`);
+                showToast(`Order "${code}" was not found. Check the order ID and try again.`);
                 return;
             }
 
@@ -1421,8 +1326,8 @@
                     <span class="font-mono text-[11px] text-forest-700 bg-forest-100 px-2 py-0.5 rounded shrink-0">${h.time}</span>
                 </div>`).join('');
 
-            const linkedBatch = BATCHES[order.batchId] || BATCHES['DP-2026-B01'];
-            document.getElementById('ord-linked-batch-code').textContent = order.batchId || 'DP-2026-B01';
+            const linkedBatch = BATCHES[order.batchId];
+            document.getElementById('ord-linked-batch-code').textContent = order.batchId || 'Not linked';
             document.getElementById('ord-linked-batch-meta').textContent = linkedBatch
                 ? `${linkedBatch.type} • ${linkedBatch.elapsed} • ${linkedBatch.status}`
                 : 'Harvest batch verified for 6-hour freshness window.';
@@ -1449,7 +1354,7 @@
             if (!BATCHES[code] && cloudConfigured()) { try { const r = await cloudJsonp({action:'batch',code}); if (r && r.ok && r.batch) { BATCHES[code]=r.batch; } } catch (_) {} }
             const batch = BATCHES[code];
             if (!batch) {
-                showToast(`Batch "${code}" not found. Try DP-2026-B01`);
+                showToast(`Batch "${code}" was not found. Check the batch ID and try again.`);
                 return;
             }
 
@@ -1719,7 +1624,7 @@
                     <td class="py-3 pr-3 text-forest-800 max-w-[180px]">${o.items}</td>
                     <td class="py-3 pr-3 whitespace-nowrap">
                         <div class="flex items-center gap-1">
-                            <input type="text" id="batch-link-${idx}" value="${o.batchId || 'DP-2026-B01'}" list="batch-datalist-${idx}"
+                            <input type="text" id="batch-link-${idx}" value="${o.batchId || ''}" list="batch-datalist-${idx}"
                                    class="w-28 bg-cream-50 border border-cream-200 rounded-lg px-2 py-1 font-mono text-[11px] uppercase">
                             <datalist id="batch-datalist-${idx}">
                                 ${batchOptions.map(b => `<option value="${b}">`).join('')}
@@ -1756,7 +1661,7 @@
             const order = ORDERS[idx];
             const input = document.getElementById(`batch-link-${idx}`);
             if (!order || !input) return;
-            const batchCode = input.value.trim().toUpperCase() || 'DP-2026-B01';
+            const batchCode = input.value.trim().toUpperCase();
             const nowTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
             order.batchId = batchCode;
             order.history = order.history || [];
