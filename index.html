@@ -111,12 +111,12 @@
                 </button>
                 <button onclick="switchTab('admin')" id="nav-admin" class="hidden px-4 py-1.5 rounded-full text-sm font-medium transition-all text-forest-800 hover:bg-cream-200 flex items-center gap-1.5">
                     <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-                    Farmer Admin
+                    Farmer Portal
                 </button>
             </nav>
 
             <!-- Separate farmer portal entry; admin navigation appears only after successful farmer login. -->
-            <button onclick="openFarmerLogin()" class="hidden sm:flex items-center gap-1 text-forest-700 px-2 py-2 rounded-full text-xs font-semibold hover:bg-forest-50"><i data-lucide="sprout" class="w-4 h-4"></i> Farmer Login</button>
+            <button onclick="openFarmerLogin()" class="hidden sm:flex items-center gap-1 text-forest-700 px-2 py-2 rounded-full text-xs font-semibold hover:bg-forest-50"><i data-lucide="sprout" class="w-4 h-4"></i> Farmer Portal Login</button>
             <!-- Customer Account Button -->
             <button onclick="openCustomerAccount()" class="hidden sm:flex items-center gap-1.5 text-forest-800 px-2 py-2 rounded-full text-xs font-semibold hover:bg-forest-50"><i data-lucide="user-round" class="w-4 h-4"></i> My Account</button>
             <!-- Cart Trigger Button -->
@@ -138,14 +138,14 @@
             <button onclick="switchTab('admin')" id="mob-nav-admin" class="hidden flex-1 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 text-forest-800 bg-cream-100">
                 <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Admin
             </button>
-        <button onclick="openFarmerLogin()" class="md:hidden text-[11px] text-forest-700 font-semibold px-3 pb-2">Farmer Login</button>
+        <button onclick="openFarmerLogin()" class="md:hidden text-[11px] text-forest-700 font-semibold px-3 pb-2">Farmer Portal Login</button>
         </div>
     </header>
 
     <!-- Farmer sign-in modal: separate from customer email OTP account. -->
     <div id="farmer-login-modal" class="hidden fixed inset-0 z-[80] bg-black/50 p-4 flex items-center justify-center">
       <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl space-y-4">
-        <div class="flex items-center justify-between"><div><h3 class="font-serif text-xl font-bold text-forest-900">Farmer Login</h3><p class="text-xs text-forest-600 mt-1">Sign in with the credentials provided by DawnPick.</p></div><button onclick="closeFarmerLogin()" class="text-2xl text-forest-500" aria-label="Close">×</button></div>
+        <div class="flex items-center justify-between"><div><h3 class="font-serif text-xl font-bold text-forest-900">Farmer Portal Login</h3><p class="text-xs text-forest-600 mt-1">Sign in with the credentials provided by DawnPick.</p></div><button onclick="closeFarmerLogin()" class="text-2xl text-forest-500" aria-label="Close">×</button></div>
         <label class="block text-xs font-semibold text-forest-800">Apps Script Web App URL<input id="farmer-login-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="mt-1 w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-sm"></label>
         <label class="block text-xs font-semibold text-forest-800">Farmer ID<input id="farmer-login-id" autocomplete="username" placeholder="FRM-XXXXXXXX" class="mt-1 w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-sm"></label>
         <label class="block text-xs font-semibold text-forest-800">Access Token<input id="farmer-login-token" type="password" autocomplete="current-password" placeholder="Your private farmer token" class="mt-1 w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-sm"></label>
@@ -177,7 +177,7 @@
                         <span class="text-amber-300">On Your Table in 6 Hours.</span>
                     </h2>
                     <p class="text-cream-100/90 text-sm sm:text-base leading-relaxed mb-6">
-                        Zero cold storage. Zero middlemen. Fresh vegetables, fruits, herbs, and seasonal produce harvested at sunrise and delivered straight to your doorstep with QR-verified batch timestamps.
+                        Direct farm procurement. DawnPick purchases freshly harvested produce, then sells and delivers it to your doorstep with QR-verified batch timestamps. No long-term storage or trading layers.
                     </p>
                     <div class="flex flex-wrap gap-3">
                         <a href="#catalog-section" class="bg-amber-400 hover:bg-amber-500 text-forest-900 font-semibold px-5 py-2.5 rounded-xl text-sm transition-all shadow-md inline-flex items-center gap-2">
@@ -478,8 +478,8 @@
         <section id="tab-admin" class="hidden space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-forest-900">Farmer Admin Dashboard</h2>
-                    <p class="text-sm text-forest-600">Manage your produce catalogue and log harvest batches with QR-verifiable proof.</p>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-forest-900">Farmer Portal Dashboard</h2>
+                    <p class="text-sm text-forest-600">Submit harvest and supply details for DawnPick procurement review. Approved stock is purchased by DawnPick before it is listed for customers.</p>
                 </div>
                 <button type="button" onclick="farmerLogout()" class="rounded-full border border-forest-200 px-3 py-1.5 text-xs font-semibold text-forest-700">Sign out</button>
                 <span class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1.5 rounded-full self-start" id="admin-storage-label">
@@ -495,7 +495,7 @@
                 </summary>
                 <div class="px-4 pb-4 sm:px-5 sm:pb-5 bg-white rounded-b-2xl space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div><h3 class="font-bold text-forest-900">DawnPick Cloud Connection</h3><p class="text-xs text-forest-600">Google Sheets stores products/batches; Google Drive stores harvest media. Checkout orders are still demo-local in this pilot.</p></div>
+                    <div><h3 class="font-bold text-forest-900">DawnPick Cloud Connection</h3><p class="text-xs text-forest-600">Google Sheets stores DawnPick-approved catalogue, batches and orders; Google Drive stores harvest evidence. DawnPick procures harvested produce and fulfils customer orders.</p></div>
                     <span id="cloud-status" class="text-xs font-semibold rounded-full px-3 py-1 bg-amber-100 text-amber-800">Demo / Local mode</span>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
@@ -534,7 +534,7 @@
                         </div>
                         <div>
                             <h3 class="font-bold text-lg text-forest-900">Add New Produce Item</h3>
-                            <p class="text-xs text-forest-500">Product is owned by the connected Farmer ID and shared to the central catalog.</p>
+                            <p class="text-xs text-forest-500">Submit produce details to DawnPick. The item is not listed until DawnPick reviews procurement and sets the customer price and available quantity.</p>
                         </div>
                     </div>
 
@@ -571,7 +571,7 @@
 
                         <button type="submit" class="w-full bg-forest-700 hover:bg-forest-800 text-white font-semibold py-2.5 rounded-xl text-sm transition-all shadow-sm flex items-center justify-center gap-2">
                             <i data-lucide="plus" class="w-4 h-4"></i>
-                            Add to Shop Catalog
+                            Submit Produce for Review
                         </button>
                     </form>
                 </div>
@@ -692,7 +692,7 @@
                         </div>
                         <h3 class="font-bold text-lg text-forest-900">Incoming Orders</h3>
                     </div>
-                    <span class="text-xs font-medium text-forest-500">Synced live from Shop tab</span>
+                    <button onclick="refreshFarmerOrders()" class="text-xs font-semibold text-forest-700 underline">Refresh orders</button>
                 </div>
 
                 <div class="overflow-x-auto">
@@ -801,6 +801,11 @@
                         <span id="confirm-total" class="font-bold text-forest-900">₹0</span>
                     </div>
                 </div>
+                <div id="upi-payment-panel" class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-left space-y-3">
+                    <div><h5 class="font-bold text-sm text-forest-900">Pay with UPI · Phase 1</h5><p class="text-[11px] text-forest-700">Scan this order-specific QR in Google Pay, PhonePe or BHIM. Pay the exact amount shown.</p></div>
+                    <div class="flex flex-col sm:flex-row items-center gap-4"><img id="upi-qr-image" alt="UPI payment QR" class="w-44 h-44 bg-white p-2 rounded-xl border border-cream-200"/><div class="text-xs space-y-2"><p><b>UPI ID:</b> bharaath@okaxis</p><p><b>Amount:</b> <span id="upi-amount" class="font-bold"></span></p><p><b>Order note:</b> <span id="upi-note" class="font-mono"></span></p><a id="upi-pay-link" class="inline-block bg-forest-700 text-white font-semibold px-3 py-2 rounded-lg" href="#">Open UPI app</a></div></div>
+                    <div class="border-t border-amber-200 pt-3 space-y-2"><label class="block text-xs font-semibold text-forest-800">After paying, enter the UPI transaction ID / UTR</label><input id="upi-utr-input" maxlength="22" autocomplete="off" placeholder="e.g. 612345678901" class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2.5 text-sm"/><button id="upi-submit-reference" onclick="submitUpiReference()" class="w-full bg-forest-700 text-white font-semibold py-2.5 rounded-xl text-xs">I have paid — Submit reference</button><p id="upi-payment-status" class="text-[11px] text-forest-700">Payment remains pending until DawnPick manually checks the bank/UPI receipt.</p></div>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <button onclick="trackConfirmedOrderNow()" class="w-full bg-dawn-500 hover:bg-dawn-600 text-white font-semibold py-2.5 rounded-xl text-sm flex items-center justify-center gap-1.5">
                         <i data-lucide="radar" class="w-4 h-4"></i> Track This Order Now
@@ -880,6 +885,10 @@
         let CUSTOMER_SESSION = '';
         let CUSTOMER_EMAIL = '';
         let CUSTOMER_PROFILE = null;
+        let CURRENT_PAYMENT_ORDER_ID = '';
+        let ORDER_SUBMISSION_IN_PROGRESS = false;
+        let ACTIVE_CHECKOUT_KEY = '';
+        const DAWNPICK_UPI_ID = 'bharaath@okaxis';
 
         function saveState() {
             try {
@@ -931,7 +940,7 @@
                 ['nav-admin','mob-nav-admin'].forEach(x=>document.getElementById(x).classList.remove('hidden'));
                 document.getElementById('cloud-api-url').value=url; document.getElementById('cloud-farmer-id').value=id; document.getElementById('cloud-farmer-token').value='';
                 status.textContent='Welcome, '+(result.result?.name || 'Farmer')+'.';
-                closeFarmerLogin(); updateCloudBadge('Farmer signed in',true); await refreshCloudData(); switchTab('admin');
+                closeFarmerLogin(); updateCloudBadge('Farmer signed in',true); await refreshCloudData(); await refreshFarmerOrders(); switchTab('admin');
             }catch(err){status.textContent=err.message || 'Farmer login failed.';}
             finally{btn.disabled=false;btn.textContent='Sign in to Farmer Portal';}
         }
@@ -974,6 +983,23 @@
             await fetch(CLOUD.apiUrl, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body) });
             return { submitted:true };
         }
+        async function farmerApi(action, payload={}) {
+            if (!cloudWriteReady() || !FARMER_AUTHENTICATED) throw new Error('Farmer login is required.');
+            const requestId=newRequestId();
+            await fetch(CLOUD.apiUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,farmerId:CLOUD.farmerId,token:CLOUD.token,payload,requestId})});
+            for(let i=0;i<12;i++){ await new Promise(r=>setTimeout(r,650)); const result=await cloudJsonp({action:'result',rid:requestId}); if(result?.pending) continue; if(!result?.ok) throw new Error(result?.error || 'Farmer action failed.'); return result.result; }
+            throw new Error('No server confirmation received. Check Apps Script Executions.');
+        }
+        async function refreshFarmerOrders(){
+            if(!FARMER_AUTHENTICATED) return;
+            try { const r=await farmerApi('farmerGetOrders',{}); ORDERS=(r.orders||[]).map(o=>({...o,items:(o.items||[]).map(x=>`${x.qty}× ${x.name}`).join(', '),batchId:o.batchId||''})); renderAdminOrders(); }
+            catch(e){ showToast(e.message || 'Could not load shared orders.'); }
+        }
+        async function reviewUpiPayment(orderId,decision){
+            try { await farmerApi('farmerReviewPayment',{orderId,decision}); await refreshFarmerOrders(); showToast(decision==='verify'?'Payment verified. Order accepted.':'Payment rejected.'); }
+            catch(e){ showToast(e.message || 'Payment review failed.'); }
+        }
+
         async function refreshCloudData() {
             if (!cloudConfigured()) { updateCloudBadge('Demo / Local mode'); return; }
             try {
@@ -1049,6 +1075,7 @@
             activeM.classList.remove('text-forest-800', 'bg-cream-100');
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (tabId === 'admin' && FARMER_AUTHENTICATED) refreshFarmerOrders();
             lucide.createIcons();
         }
 
@@ -1244,47 +1271,78 @@
         function escapeCustomerText(value) { return String(value ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
         async function placeOrder() {
+            if (ORDER_SUBMISSION_IN_PROGRESS) return;
             if (!CUSTOMER_SESSION) return showToast('Verify your email before placing an order.');
             const name = document.getElementById('cust-name').value.trim();
             const address = document.getElementById('cust-address').value.trim();
+            if (!name || !address) return showToast('Please fill in Name and Address');
+            if (!cart.length) return showToast('Your basket is empty.');
 
-            if (!name || !address) {
-                showToast('Please fill in Name and Address');
-                return;
-            }
-
-            const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-            const slot = document.getElementById('cust-slot').value;
-            let saved;
+            const btn = document.getElementById('checkout-btn');
+            ORDER_SUBMISSION_IN_PROGRESS = true;
+            btn.disabled = true;
+            btn.textContent = 'Creating order…';
             try {
-                saved = await customerApi('customerCreateOrder', {sessionToken:CUSTOMER_SESSION,name,address,slot,items:cart.map(i=>({id:i.id,name:i.name,qty:i.qty,price:i.price,unit:i.unit}))});
-            } catch(e) { showToast(e.message || 'Order could not be saved.'); return; }
-            const orderId = saved.orderId;
-            const linkedBatchId = 'To be assigned';
-            const nowTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
-            const newOrder = {id:orderId,name,email:CUSTOMER_EMAIL,address,items:cart.map(i=>`${i.qty}x ${i.name}`).join(', '),slot,status:'Order Placed',total,createdAt:nowTime,history:[{stage:'Order Placed',time:nowTime,note:'Order saved to DawnPick customer account.'}]};
-            ORDERS.unshift(newOrder); saveState();
-            renderOrderChips();
-            renderAdminOrders();
-            updateAdminKPIs();
-
-            lastConfirmedOrderId = orderId;
-            document.getElementById('cust-name').value = '';
-            document.getElementById('cust-address').value = '';
-
-            document.getElementById('cart-items-container').innerHTML = '';
-            document.getElementById('checkout-form-section').classList.add('hidden');
-            document.getElementById('cart-footer').classList.add('hidden');
-            document.getElementById('order-success-view').classList.remove('hidden');
-
-            document.getElementById('confirm-order-id').textContent = orderId;
-            document.getElementById('confirm-batch-id').textContent = linkedBatchId;
-            document.getElementById('confirm-slot').textContent = slot;
-            document.getElementById('confirm-total').textContent = `₹${total}`;
-
-            cart = [];
-            document.getElementById('cart-badge').textContent = '0';
+                if (!ACTIVE_CHECKOUT_KEY) ACTIVE_CHECKOUT_KEY = newRequestId();
+                const slot = document.getElementById('cust-slot').value;
+                const saved = await customerApi('customerCreateOrder', {
+                    sessionToken:CUSTOMER_SESSION, name, address, slot,
+                    checkoutKey:ACTIVE_CHECKOUT_KEY,
+                    items:cart.map(i=>({id:i.id,qty:i.qty}))
+                });
+                const orderId = saved.orderId;
+                CURRENT_PAYMENT_ORDER_ID = orderId;
+                const nowTime = new Date().toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit', hour12:true });
+                const newOrder = {id:orderId,name,email:CUSTOMER_EMAIL,address,items:cart.map(i=>`${i.qty}x ${i.name}`).join(', '),slot,status:saved.status || 'Awaiting Payment',paymentStatus:saved.paymentStatus || 'Pending',total:saved.total,createdAt:nowTime,history:[{stage:'Order Placed',time:nowTime,note:'Order saved to DawnPick customer account.'}]};
+                ORDERS = [newOrder, ...ORDERS.filter(o=>o.id !== orderId)];
+                saveState();
+                lastConfirmedOrderId = orderId;
+                document.getElementById('cust-name').value = '';
+                document.getElementById('cust-address').value = '';
+                document.getElementById('cart-items-container').innerHTML = '';
+                document.getElementById('checkout-form-section').classList.add('hidden');
+                document.getElementById('cart-footer').classList.add('hidden');
+                document.getElementById('order-success-view').classList.remove('hidden');
+                document.getElementById('confirm-order-id').textContent = orderId;
+                document.getElementById('confirm-batch-id').textContent = 'To be assigned';
+                document.getElementById('confirm-slot').textContent = slot;
+                document.getElementById('confirm-total').textContent = `₹${Number(saved.total).toFixed(2)}`;
+                showUpiPayment(orderId, Number(saved.total));
+                cart = [];
+                ACTIVE_CHECKOUT_KEY = '';
+                document.getElementById('cart-badge').textContent = '0';
+                renderOrderChips();
+            } catch (e) {
+                // Keep the same checkout key on retry: server-side idempotency prevents duplicates
+                // if the order was committed but the response was delayed.
+                showToast(e.message || 'Order could not be saved. Please retry.');
+            } finally {
+                ORDER_SUBMISSION_IN_PROGRESS = false;
+                btn.disabled = cart.length === 0;
+                btn.textContent = 'Confirm Order';
+            }
             lucide.createIcons();
+        }
+
+        function showUpiPayment(orderId, amount){
+            const params=new URLSearchParams({pa:DAWNPICK_UPI_ID,pn:'DawnPick',am:amount.toFixed(2),cu:'INR',tn:`DawnPick ${orderId}`});
+            const uri='upi://pay?'+params.toString();
+            document.getElementById('upi-qr-image').src='https://api.qrserver.com/v1/create-qr-code/?size=240x240&data='+encodeURIComponent(uri);
+            document.getElementById('upi-pay-link').href=uri;
+            document.getElementById('upi-amount').textContent='₹'+amount.toFixed(2);
+            document.getElementById('upi-note').textContent=orderId;
+            document.getElementById('upi-utr-input').value='';
+            document.getElementById('upi-payment-status').textContent='Payment is pending until DawnPick manually checks the bank/UPI receipt.';
+            document.getElementById('upi-submit-reference').disabled=false;
+        }
+        async function submitUpiReference(){
+            const reference=document.getElementById('upi-utr-input').value.trim();
+            const btn=document.getElementById('upi-submit-reference');
+            if(!CURRENT_PAYMENT_ORDER_ID) return showToast('No active order found.');
+            if(!/^[a-zA-Z0-9]{8,22}$/.test(reference)) return showToast('Enter a valid UPI transaction ID / UTR.');
+            btn.disabled=true; btn.textContent='Submitting…';
+            try{ const r=await customerApi('customerSubmitPaymentReference',{sessionToken:CUSTOMER_SESSION,orderId:CURRENT_PAYMENT_ORDER_ID,reference}); document.getElementById('upi-payment-status').textContent='Reference submitted. DawnPick will verify the credit manually; your order is not yet confirmed.'; btn.textContent='Reference submitted'; showToast('UPI reference submitted for manual verification.'); }
+            catch(e){ btn.disabled=false; btn.textContent='I have paid — Submit reference'; showToast(e.message || 'Could not submit payment reference.'); }
         }
 
         function copyConfirmedOrderId() {
@@ -1695,9 +1753,9 @@
                         </div>
                     </td>
                     <td class="py-3 pr-3 whitespace-nowrap">
-                        <select onchange="updateOrderStatus(${idx}, this.value)" class="bg-cream-50 border border-cream-200 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-forest-900 focus:outline-none focus:ring-2 focus:ring-forest-500">
-                            ${ORDER_STAGES.map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
-                        </select>
+                        <div class="font-semibold">${o.status || 'Awaiting Payment'}</div><div class="text-[10px] text-forest-600">Payment: ${o.paymentStatus || 'Pending'}</div>
+                        ${o.paymentReference ? `<div class="text-[10px] font-mono">UTR: ${escapeCustomerText(o.paymentReference)}</div>` : ''}
+                        ${o.paymentStatus === 'Submitted' ? `<div class="text-[10px] text-amber-700 mt-1">Awaiting DawnPick payment verification</div>` : ''}
                     </td>
                     <td class="py-3 text-right font-bold text-forest-900 whitespace-nowrap">₹${o.total}</td>
                 </tr>`).join('');
@@ -1709,7 +1767,7 @@
             const nowTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
             order.status = newStatus;
             order.history = order.history || [];
-            order.history.push({ stage: newStatus, time: nowTime, note: 'Updated from Farmer Admin.' });
+            order.history.push({ stage: newStatus, time: nowTime, note: 'Updated from Farmer Portal.' });
             saveState();
             if (document.getElementById('order-track-input').value.trim().toUpperCase() === order.id) {
                 verifyOrder();
