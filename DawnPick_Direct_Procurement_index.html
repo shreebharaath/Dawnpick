@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DawnPick | Picked at Dawn. On Your Table in 6 Hours.</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232a5135'/%3E%3Cpath d='M12 43h40M17 43a15 15 0 0 1 30 0' fill='none' stroke='%23fbbf24' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 12v7M17 20l5 5M47 20l-5 5M32 28c-7-7-15-1-12 6 7 1 12-1 12-6Zm0 0c7-7 15-1 12 6-7 1-12-1-12-6Z' fill='%23fbbf24' stroke='%23fbbf24' stroke-linejoin='round' stroke-width='1.5'/%3E%3C/svg%3E">
+    <meta name="theme-color" content="#2a5135">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        forest: {
+                            50: '#f3f7f4',
+                            100: '#e2ece4',
+                            200: '#c5d9ca',
+                            300: '#9bbfa4',
+                            400: '#6b9d78',
+                            500: '#487f56',
+                            600: '#356542',
+                            700: '#2a5135',
+                            800: '#23412c',
+                            900: '#1c3524',
+                        },
+                        cream: {
+                            50: '#fdfcf8',
+                            100: '#f8f5ec',
+                            200: '#efe9d8',
+                            300: '#e2d7bc',
+                        },
+                        dawn: {
+                            400: '#fbbf24',
+                            500: '#d97706',
+                            600: '#b45309',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #fdfcf8;
+            color: #1c3524;
+            -webkit-tap-highlight-color: transparent;
+        }
+        @keyframes livePulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.55; transform: scale(1.18); }
+        }
+        .live-dot {
+            animation: livePulse 2s infinite;
+        }
+        /* Print styles for QR Sticker Label */
+        @media print {
+            body * { visibility: hidden; }
+            #printable-qr-card, #printable-qr-card * { visibility: visible; }
+            #printable-qr-card {
+                position: absolute;
+                left: 50%;
+                top: 12%;
+                transform: translate(-50%, 0);
+                border: 2px solid #2a5135;
+                padding: 2rem;
+                width: 340px;
+                background: #ffffff;
+                border-radius: 1rem;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== HEADER / NAVIGATION ==================== -->
+    <header class="sticky top-0 z-40 bg-cream-50/95 backdrop-blur-md border-b border-cream-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('shop')">
+                <div class="w-9 h-9 rounded-xl bg-forest-700 text-cream-50 flex items-center justify-center shadow-sm">
+                    <i data-lucide="sunrise" class="w-5 h-5 text-amber-300"></i>
+                </div>
+                <div>
+                    <h1 class="font-serif font-bold text-xl leading-none text-forest-900 tracking-tight">DawnPick</h1>
+                    <p class="text-[10px] font-semibold tracking-wider uppercase text-forest-600 mt-0.5">6-Hour Harvest Promise</p>
+                </div>
+            </div>
+
+            <!-- Desktop Navigation Tabs -->
+            <nav class="hidden md:flex items-center gap-1 bg-cream-100 p-1 rounded-full border border-cream-200">
+                <button onclick="switchTab('shop')" id="nav-shop" class="px-4 py-1.5 rounded-full text-sm font-medium transition-all bg-forest-700 text-white shadow-sm">
+                    Shop Produce
+                </button>
+                <button onclick="switchTab('tracker')" id="nav-tracker" class="px-4 py-1.5 rounded-full text-sm font-medium transition-all text-forest-800 hover:bg-cream-200 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-green-500 live-dot"></span>
+                    Track &amp; Proof
+                </button>
+                <button onclick="switchTab('admin')" id="nav-admin" class="hidden px-4 py-1.5 rounded-full text-sm font-medium transition-all text-forest-800 hover:bg-cream-200 flex items-center gap-1.5">
+                    <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                    Farmer Portal
+                </button>
+            </nav>
+
+            <!-- Separate farmer portal entry; admin navigation appears only after successful farmer login. -->
+            <button onclick="openFarmerLogin()" class="hidden sm:flex items-center gap-1 text-forest-700 px-2 py-2 rounded-full text-xs font-semibold hover:bg-forest-50"><i data-lucide="sprout" class="w-4 h-4"></i> Farmer Portal Login</button>
+            <!-- Customer Account Button -->
+            <button onclick="openCustomerAccount()" class="hidden sm:flex items-center gap-1.5 text-forest-800 px-2 py-2 rounded-full text-xs font-semibold hover:bg-forest-50"><i data-lucide="user-round" class="w-4 h-4"></i> My Account</button>
+            <!-- Cart Trigger Button -->
+            <button onclick="toggleCart(true)" class="relative flex items-center gap-2 bg-forest-50 hover:bg-forest-100 border border-forest-200 text-forest-800 px-3.5 py-2 rounded-full font-medium text-sm transition-all active:scale-95">
+                <i data-lucide="shopping-basket" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Basket</span>
+                <span id="cart-badge" class="bg-dawn-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center">0</span>
+            </button>
+        </div>
+
+        <!-- Mobile Navigation Tabs -->
+        <div class="md:hidden flex border-t border-cream-200 bg-cream-50 px-2 py-1.5 gap-1">
+            <button onclick="switchTab('shop')" id="mob-nav-shop" class="flex-1 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 bg-forest-700 text-white">
+                <i data-lucide="store" class="w-3.5 h-3.5"></i> Shop
+            </button>
+            <button onclick="switchTab('tracker')" id="mob-nav-tracker" class="flex-1 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 text-forest-800 bg-cream-100">
+                <span class="w-2 h-2 rounded-full bg-green-500 live-dot"></span> Track
+            </button>
+            <button onclick="switchTab('admin')" id="mob-nav-admin" class="hidden flex-1 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 text-forest-800 bg-cream-100">
+                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Admin
+            </button>
+        <button onclick="openFarmerLogin()" class="md:hidden text-[11px] text-forest-700 font-semibold px-3 pb-2">Farmer Portal Login</button>
+        </div>
+    </header>
+
+    <!-- Farmer sign-in modal: separate from customer email OTP account. -->
+    <div id="farmer-login-modal" class="hidden fixed inset-0 z-[80] bg-black/50 p-4 flex items-center justify-center">
+      <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl space-y-4">
+        <div class="flex items-center justify-between"><div><h3 class="font-serif text-xl font-bold text-forest-900">Farmer Portal Login</h3><p class="text-xs text-forest-600 mt-1">Sign in with the credentials provided by DawnPick.</p></div><button onclick="closeFarmerLogin()" class="text-2xl text-forest-500" aria-label="Close">×</button></div>
+        <label class="block text-xs font-semibold text-forest-800">Apps Script Web App URL<input id="farmer-login-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="mt-1 w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-sm"></label>
+        <label class="block text-xs font-semibold text-forest-800">Farmer ID<input id="farmer-login-id" autocomplete="username" placeholder="FRM-XXXXXXXX" class="mt-1 w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-sm"></label>
+        <label class="block text-xs font-semibold text-forest-800">Access Token<input id="farmer-login-token" type="password" autocomplete="current-password" placeholder="Your private farmer token" class="mt-1 w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-sm"></label>
+        <p id="farmer-login-status" class="text-xs text-forest-600" role="status">Customer accounts use email OTP under My Account.</p>
+        <button id="farmer-login-submit" onclick="farmerLogin()" class="w-full rounded-xl bg-forest-700 px-4 py-3 text-sm font-semibold text-white">Sign in to Farmer Portal</button>
+      </div>
+    </div>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ==================== TAB 1: SHOP PRODUCE ==================== -->
+        <section id="tab-shop" class="space-y-8">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-forest-800 via-forest-700 to-forest-900 text-cream-50 p-6 sm:p-10 shadow-lg">
+                <div class="absolute -right-8 -bottom-12 opacity-10 pointer-events-none">
+                    <svg width="320" height="320" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.4 0-8-3.6-8-8 0-1.9.7-3.7 1.8-5.1L17.1 18.2c-1.4 1.1-3.2 1.8-5.1 1.8zm6.2-2.9L6.9 5.8C8.3 4.7 10.1 4 12 4c4.4 0 8 3.6 8 8 0 1.9-.7 3.7-1.8 5.1z"/>
+                    </svg>
+                </div>
+
+                <div class="relative z-10 max-w-2xl">
+                    <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/20 px-3 py-1 rounded-full text-xs font-medium text-cream-100 mb-4">
+                        <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-300"></i>
+                        <span>Verified 6-Hour Farm-to-Table Supply</span>
+                    </div>
+                    <h2 class="font-serif text-3xl sm:text-5xl font-bold leading-tight mb-3">
+                        Picked at Dawn.<br>
+                        <span class="text-amber-300">On Your Table in 6 Hours.</span>
+                    </h2>
+                    <p class="text-cream-100/90 text-sm sm:text-base leading-relaxed mb-6">
+                        Direct farm procurement. DawnPick purchases freshly harvested produce, then sells and delivers it to your doorstep with QR-verified batch timestamps. No long-term storage or trading layers.
+                    </p>
+                    <div class="flex flex-wrap gap-3">
+                        <a href="#catalog-section" class="bg-amber-400 hover:bg-amber-500 text-forest-900 font-semibold px-5 py-2.5 rounded-xl text-sm transition-all shadow-md inline-flex items-center gap-2">
+                            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                            Browse Produce
+                        </a>
+                        <button onclick="switchTab('tracker')" class="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-medium px-5 py-2.5 rounded-xl text-sm transition-all inline-flex items-center gap-2">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-green-300"></i>
+                            Track Order &amp; Proof
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Value Props Strip -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white border border-cream-200 rounded-2xl p-4 flex items-center gap-3 shadow-xs">
+                    <div class="w-10 h-10 rounded-xl bg-forest-100 text-forest-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="sunrise" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-sm text-forest-900">Sunrise Harvest</h3>
+                        <p class="text-xs text-forest-600">Picked at dawn with live timestamps.</p>
+                    </div>
+                </div>
+                <div class="bg-white border border-cream-200 rounded-2xl p-4 flex items-center gap-3 shadow-xs">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="qr-code" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-sm text-forest-900">QR Batch Proof</h3>
+                        <p class="text-xs text-forest-600">Scan any crate to verify transit time.</p>
+                    </div>
+                </div>
+                <div class="bg-white border border-cream-200 rounded-2xl p-4 flex items-center gap-3 shadow-xs">
+                    <div class="w-10 h-10 rounded-xl bg-green-100 text-green-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="truck" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-sm text-forest-900">Direct Doorstep Drop</h3>
+                        <p class="text-xs text-forest-600">Track orders live from farm to gate.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Catalog Section -->
+            <div id="catalog-section" class="space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-serif text-2xl font-bold text-forest-900">Today's Fresh Produce</h3>
+                        <p id="catalog-count" class="text-xs text-forest-600 font-medium">4 items available</p>
+                    </div>
+                    <div id="category-filters" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <div id="product-cards-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: TRACK ORDER & 6-HOUR PROOF ==================== -->
+        <section id="tab-tracker" class="hidden space-y-6">
+            <div class="max-w-3xl mx-auto">
+                <div class="text-center mb-5">
+                    <span class="inline-flex items-center gap-1.5 bg-green-100 text-green-800 text-xs font-semibold px-3 py-1 rounded-full mb-2">
+                        <i data-lucide="radar" class="w-3.5 h-3.5"></i> Live Order &amp; Freshness Verifier
+                    </span>
+                    <h2 class="font-serif text-3xl font-bold text-forest-900">Track Your Order &amp; Harvest Proof</h2>
+                    <p class="text-sm text-forest-600 mt-1">Look up your Order ID or inspect a linked 6-Hour Harvest batch.</p>
+                    <p class="text-xs text-forest-600 mt-2">Proof combines a harvest timestamp + QR label, optional harvest photo/video, WhatsApp live location during transit, and an optional vehicle GPS trip link.</p>
+                </div>
+
+                <!-- Segmented Mode Switcher -->
+                <div class="grid grid-cols-2 gap-1.5 bg-cream-100 border border-cream-200 p-1.5 rounded-2xl mb-5">
+                    <button onclick="switchTrackerMode('order')" id="mode-btn-order" class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-forest-700 text-white shadow-sm flex items-center justify-center gap-2">
+                        <i data-lucide="package-search" class="w-4 h-4"></i> Track My Order
+                    </button>
+                    <button onclick="switchTrackerMode('batch')" id="mode-btn-batch" class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all text-forest-800 hover:bg-cream-200 flex items-center justify-center gap-2">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i> 6-Hour Harvest Proof
+                    </button>
+                </div>
+
+                <!-- SUB-VIEW A: CUSTOMER ORDER TRACKER -->
+                <div id="tracker-mode-order" class="space-y-5">
+                    <!-- Order Search Bar -->
+                    <div class="bg-white border border-cream-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row gap-3">
+                        <div class="relative flex-grow">
+                            <i data-lucide="package" class="w-4 h-4 text-forest-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="order-track-input" value="" placeholder="Enter your Order ID"
+                                   class="w-full pl-10 pr-4 py-2.5 bg-cream-50 border border-cream-200 rounded-xl text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-forest-500">
+                        </div>
+                        <button onclick="verifyOrder()" class="bg-forest-700 hover:bg-forest-800 text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition-all flex items-center justify-center gap-2 shrink-0">
+                            <i data-lucide="search" class="w-4 h-4"></i> Track Order
+                        </button>
+                    </div>
+
+                    <!-- Order Tracking Card -->
+                    <div id="order-result-card" class="bg-white border border-cream-200 rounded-3xl overflow-hidden shadow-md">
+                        <div class="bg-forest-800 text-cream-50 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2 mb-1">
+                                    <span id="ord-res-id" class="font-mono font-bold text-lg bg-white/15 px-2.5 py-0.5 rounded-lg"></span>
+                                    <span id="ord-res-status-badge" class="bg-amber-400/20 text-amber-200 border border-amber-300/30 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+                                        Harvest Linked
+                                    </span>
+                                </div>
+                                <p id="ord-res-meta" class="text-xs text-cream-200">Recipient • Delivery Slot</p>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur-sm rounded-2xl px-4 py-2.5 text-left sm:text-right border border-white/15 shrink-0">
+                                <p class="text-[10px] uppercase tracking-wider text-cream-200">Order Total</p>
+                                <p id="ord-res-total" class="text-xl font-bold text-amber-300">₹0</p>
+                            </div>
+                        </div>
+
+                        <!-- 5-Step Order Progress Bar -->
+                        <div class="p-5 sm:p-6 border-b border-cream-200 bg-cream-50/60">
+                            <div class="flex items-center justify-between text-xs font-semibold text-forest-800 mb-3">
+                                <span>Fulfillment Progress</span>
+                                <span id="ord-res-pct" class="text-forest-600 font-mono">40%</span>
+                            </div>
+                            <div class="h-2.5 bg-cream-200 rounded-full overflow-hidden mb-4">
+                                <div id="ord-res-bar" class="h-full bg-gradient-to-r from-forest-600 to-green-500 rounded-full transition-all duration-500" style="width: 40%;"></div>
+                            </div>
+                            <div id="ord-res-steps" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px]"></div>
+                        </div>
+
+                        <!-- Recipient, Items & Timeline -->
+                        <div class="p-5 sm:p-6 space-y-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                <div class="bg-cream-50 border border-cream-200 rounded-2xl p-3.5">
+                                    <p class="text-[10px] uppercase tracking-wider font-bold text-forest-500 mb-1">Delivery Details</p>
+                                    <p id="ord-res-recipient" class="font-semibold text-forest-900"></p>
+                                    <p id="ord-res-address" class="text-forest-600 mt-0.5"></p>
+                                    <p id="ord-res-slot" class="text-forest-700 font-medium mt-1"></p>
+                                </div>
+                                <div class="bg-cream-50 border border-cream-200 rounded-2xl p-3.5">
+                                    <p class="text-[10px] uppercase tracking-wider font-bold text-forest-500 mb-1">Items &amp; Payment</p>
+                                    <p id="ord-res-items" class="font-medium text-forest-900 leading-relaxed"></p>
+                                    <p id="ord-res-payment" class="text-forest-600 mt-1.5"></p>
+                                </div>
+                            </div>
+
+                            <!-- Order Stage Timestamps -->
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-forest-600 mb-3">Order Activity Log</h4>
+                                <div id="ord-res-history" class="space-y-2.5"></div>
+                            </div>
+
+                            <!-- Embedded Linked Harvest Batch Proof Card -->
+                            <div class="bg-forest-50 border border-forest-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div class="space-y-1">
+                                    <div class="flex items-center gap-2">
+                                        <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-forest-700 text-white px-2 py-0.5 rounded-full">
+                                            <i data-lucide="shield-check" class="w-3 h-3"></i> Linked Harvest Batch
+                                        </span>
+                                        <span id="ord-linked-batch-code" class="font-mono font-bold text-sm text-forest-900"></span>
+                                    </div>
+                                    <p id="ord-linked-batch-meta" class="text-xs text-forest-700">Enter an order ID to view its linked harvest batch.</p>
+                                </div>
+                                <button onclick="jumpToLinkedBatch()" class="bg-white hover:bg-forest-100 border border-forest-300 text-forest-800 font-semibold text-xs px-4 py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 shrink-0">
+                                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Inspect 6-Hr Proof
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB-VIEW B: 6-HOUR HARVEST BATCH PROOF -->
+                <div id="tracker-mode-batch" class="hidden space-y-5">
+                    <!-- Search Bar -->
+                    <div class="bg-white border border-cream-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row gap-3">
+                        <div class="relative flex-grow">
+                            <i data-lucide="scan-line" class="w-4 h-4 text-forest-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="batch-input" value="" placeholder="Enter Batch ID"
+                                   class="w-full pl-10 pr-4 py-2.5 bg-cream-50 border border-cream-200 rounded-xl text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-forest-500">
+                        </div>
+                        <button onclick="verifyBatch()" class="bg-forest-700 hover:bg-forest-800 text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition-all flex items-center justify-center gap-2 shrink-0">
+                            <i data-lucide="search" class="w-4 h-4"></i> Verify Batch
+                        </button>
+                    </div>
+
+                    <!-- Quick Select Batch Chips -->
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <span class="text-forest-600 font-medium">Recent Batches:</span>
+                        <div id="batch-chips-container" class="flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <!-- Verification Result Card -->
+                    <div class="bg-white border border-cream-200 rounded-3xl overflow-hidden shadow-md">
+                        <!-- Banner Header -->
+                        <div class="bg-forest-700 text-cream-50 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2 mb-1">
+                                    <span id="res-batch-code" class="font-mono font-bold text-lg bg-white/15 px-2.5 py-0.5 rounded-lg"></span>
+                                    <span id="res-status-badge" class="bg-green-400/20 text-green-200 border border-green-400/30 text-[11px] font-semibold px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                                        <i data-lucide="check-circle-2" class="w-3 h-3"></i> Verified Under 6 Hours
+                                    </span>
+                                </div>
+                                <p id="res-batch-meta" class="text-xs text-cream-200">Produce Type: Mixed Seasonal Harvest</p>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur-sm rounded-2xl px-4 py-2.5 text-left sm:text-right border border-white/15 shrink-0">
+                                <p class="text-[10px] uppercase tracking-wider text-cream-200">Elapsed Time</p>
+                                <p id="res-elapsed-time" class="text-xl font-bold text-amber-300">—</p>
+                            </div>
+                        </div>
+
+                        <!-- 4-Stage Visual Progress Bar -->
+                        <div class="p-5 sm:p-6 border-b border-cream-200 bg-cream-50/50">
+                            <div class="flex items-center justify-between text-xs font-semibold text-forest-800 mb-3">
+                                <span>Delivery Route Progress</span>
+                                <span class="text-forest-600 font-normal">6-Hour Freshness Window</span>
+                            </div>
+                            <div class="relative pt-2 pb-10">
+                                <div class="h-2.5 bg-cream-200 rounded-full overflow-hidden">
+                                    <div id="res-route-bar" class="h-full bg-gradient-to-r from-forest-600 to-green-500 rounded-full transition-all duration-700" style="width: 0%;"></div>
+                                </div>
+                                <div class="grid grid-cols-4 gap-1 absolute top-0 left-0 right-0 -mt-0.5">
+                                    <div class="flex flex-col items-start">
+                                        <div class="w-4 h-4 rounded-full bg-forest-700 border-2 border-white shadow"></div>
+                                        <span class="text-[10px] sm:text-[11px] font-bold text-forest-900 mt-1.5 leading-tight">Dawn Harvest</span>
+                                    </div>
+                                    <div class="flex flex-col items-center text-center">
+                                        <div class="w-4 h-4 rounded-full bg-forest-600 border-2 border-white shadow"></div>
+                                        <span class="text-[10px] sm:text-[11px] font-semibold text-forest-800 mt-1.5 leading-tight">Packing &amp; QC</span>
+                                    </div>
+                                    <div class="flex flex-col items-center text-center">
+                                        <div class="w-4 h-4 rounded-full bg-forest-600 border-2 border-white shadow"></div>
+                                        <span class="text-[10px] sm:text-[11px] font-semibold text-forest-800 mt-1.5 leading-tight">In Transit</span>
+                                    </div>
+                                    <div class="flex flex-col items-end text-right">
+                                        <div class="w-4 h-4 rounded-full bg-green-500 border-2 border-white shadow"></div>
+                                        <span class="text-[10px] sm:text-[11px] font-bold text-forest-900 mt-1.5 leading-tight">Delivered Fresh</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Timestamped Verification Log -->
+                        <div class="p-5 sm:p-6">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-forest-600 mb-4">Timestamped Verification Log</h4>
+                            <div id="res-timeline" class="space-y-4 relative before:absolute before:inset-y-2 before:left-[15px] before:w-0.5 before:bg-cream-200"></div>
+
+                            <div class="mt-6 pt-5 border-t border-cream-200">
+                                <p class="text-xs font-bold uppercase tracking-wider text-forest-600 mb-2">Harvest Notes</p>
+                                <p id="res-notes" class="text-xs text-forest-800 bg-forest-50 border border-forest-100 rounded-xl p-3"></p>
+                            </div>
+                            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                <div class="bg-cream-50 border border-cream-200 rounded-xl p-3">
+                                    <p class="font-bold text-forest-700 mb-1">Timestamp & Evidence</p>
+                                    <p id="res-proof-source" class="text-forest-800">Browser timestamp (demo)</p>
+                                    <p id="res-harvest-location" class="text-forest-600 mt-1">Farm location not provided</p>
+                                    <p id="res-media-name" class="text-forest-600 mt-1">No harvest media reference</p>
+                                </div>
+                                <div class="bg-cream-50 border border-cream-200 rounded-xl p-3">
+                                    <p class="font-bold text-forest-700 mb-1">Journey Evidence</p>
+                                    <a id="res-live-location" class="text-forest-700 underline block" target="_blank" rel="noopener noreferrer" hidden>Open shared live location</a>
+                                    <a id="res-gps-trip" class="text-forest-700 underline block" target="_blank" rel="noopener noreferrer" hidden>Open vehicle GPS trip</a>
+                                    <p id="res-journey-empty" class="text-forest-600">No live-location or vehicle GPS link supplied.</p>
+                                </div>
+                            </div>
+                            <div class="mt-5 rounded-2xl border border-forest-200 overflow-hidden">
+                                <div class="bg-forest-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <h4 class="font-bold text-sm text-forest-900">Your Produce Journey — Batch Proof</h4>
+                                        <p class="text-[11px] text-forest-600">A customer-friendly record from harvest to doorstep</p>
+                                    </div>
+                                    <span id="res-six-hour-verdict" class="text-xs font-bold rounded-full px-3 py-1 bg-cream-200 text-forest-800">Awaiting delivery</span>
+                                </div>
+                                <div class="p-4 space-y-4">
+                                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                                        <div class="rounded-xl bg-cream-50 p-3"><p class="text-forest-500">Harvested</p><p id="res-harvest-at" class="font-semibold text-forest-900 mt-1">Not recorded</p></div>
+                                        <div class="rounded-xl bg-cream-50 p-3"><p class="text-forest-500">Packed & QC</p><p id="res-packed-at" class="font-semibold text-forest-900 mt-1">Pending</p></div>
+                                        <div class="rounded-xl bg-cream-50 p-3"><p class="text-forest-500">Dispatched</p><p id="res-dispatched-at" class="font-semibold text-forest-900 mt-1">Pending</p></div>
+                                        <div class="rounded-xl bg-cream-50 p-3"><p class="text-forest-500">Delivered</p><p id="res-delivered-at" class="font-semibold text-forest-900 mt-1">Pending</p></div>
+                                    </div>
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white border border-cream-200 rounded-xl p-3">
+                                        <div><p class="text-[10px] uppercase tracking-wide font-bold text-forest-500">Harvest-to-delivery duration</p><p id="res-six-hour-duration" class="font-bold text-lg text-forest-900">Calculating…</p></div>
+                                        <p id="res-six-hour-explanation" class="text-xs text-forest-600 sm:max-w-xs">Delivery duration is calculated from the recorded harvest and delivery timestamps.</p>
+                                    </div>
+                                    <div id="res-harvest-media-preview" class="hidden rounded-xl overflow-hidden bg-cream-50 border border-cream-200">
+                                        <img id="res-harvest-photo" class="hidden w-full max-h-72 object-contain bg-black/5" alt="Harvest evidence photograph">
+                                        <video id="res-harvest-video" class="hidden w-full max-h-72" controls playsinline></video>
+                                        <p id="res-media-caption" class="px-3 py-2 text-[11px] text-forest-600"></p>
+                                    </div>
+                                    <div class="flex flex-wrap gap-2">
+                                        <button type="button" onclick="copyBatchProofLink()" class="rounded-lg bg-forest-700 hover:bg-forest-800 text-white px-3 py-2 text-xs font-semibold">Copy QR verification link</button>
+                                        <button type="button" onclick="shareBatchProofWhatsApp()" class="rounded-lg bg-green-600 hover:bg-green-700 text-white px-3 py-2 text-xs font-semibold">Share proof on WhatsApp</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="mt-3 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">Prototype transparency: timestamps are recorded using this device's clock and data is stored in this browser. QR links only work when this page is hosted and the same batch data is available. This is not tamper-proof proof. Production requires server-issued timestamps, authenticated farmer actions, durable media storage and an append-only audit trail.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: FARMER ADMIN ==================== -->
+        <section id="tab-admin" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-forest-900">Farmer Portal Dashboard</h2>
+                    <p class="text-sm text-forest-600">Submit harvest and supply details for DawnPick procurement review. Approved stock is purchased by DawnPick before it is listed for customers.</p>
+                </div>
+                <button type="button" onclick="farmerLogout()" class="rounded-full border border-forest-200 px-3 py-1.5 text-xs font-semibold text-forest-700">Sign out</button>
+                <span class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1.5 rounded-full self-start" id="admin-storage-label">
+                    <i data-lucide="database" class="w-3.5 h-3.5"></i> Demo / Local mode
+                </span>
+            </div>
+
+            <!-- Cloud connection is intentionally collapsed; open only when changing setup. -->
+            <details id="cloud-connection-details" class="bg-white border border-forest-200 rounded-2xl shadow-sm group">
+                <summary class="cursor-pointer list-none flex items-center justify-between gap-3 p-4 sm:p-5 font-semibold text-forest-800">
+                    <span class="flex items-center gap-2"><i data-lucide="cloud" class="w-4 h-4"></i> Google Sheets connection settings</span>
+                    <span class="text-xs font-medium text-forest-600">View / edit <span aria-hidden="true" class="group-open:hidden">＋</span><span aria-hidden="true" class="hidden group-open:inline">−</span></span>
+                </summary>
+                <div class="px-4 pb-4 sm:px-5 sm:pb-5 bg-white rounded-b-2xl space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div><h3 class="font-bold text-forest-900">DawnPick Cloud Connection</h3><p class="text-xs text-forest-600">Google Sheets stores DawnPick-approved catalogue, batches and orders; Google Drive stores harvest evidence. DawnPick procures harvested produce and fulfils customer orders.</p></div>
+                    <span id="cloud-status" class="text-xs font-semibold rounded-full px-3 py-1 bg-amber-100 text-amber-800">Demo / Local mode</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                    <input id="cloud-api-url" type="url" placeholder="Apps Script Web App URL" class="bg-cream-50 border border-cream-200 rounded-xl px-3 py-2 text-xs">
+                    <input id="cloud-farmer-id" type="text" placeholder="Farmer ID (e.g. FRM001)" class="bg-cream-50 border border-cream-200 rounded-xl px-3 py-2 text-xs">
+                    <input id="cloud-farmer-token" type="password" placeholder="Enter farmer access token when needed" autocomplete="new-password" name="dawnpick-farmer-access-token" class="bg-cream-50 border border-cream-200 rounded-xl px-3 py-2 text-xs">
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="saveCloudSettings()" class="bg-forest-700 hover:bg-forest-800 text-white rounded-lg px-3 py-2 text-xs font-semibold">Save & Connect</button>
+                    <button type="button" onclick="refreshCloudData()" class="bg-forest-100 hover:bg-forest-200 text-forest-800 rounded-lg px-3 py-2 text-xs font-semibold">Refresh Shared Catalog</button>
+                    <span class="text-[11px] text-forest-500 self-center">Token is kept in this browser only. Never publish it in the HTML source.</span>
+                </div>
+                </div>
+            </details>
+
+            <!-- Operational KPIs: customer order and revenue figures intentionally omitted. -->
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-white border border-cream-200 rounded-2xl p-4 shadow-sm">
+                    <p class="text-xs text-forest-600 font-medium">Catalog Items</p>
+                    <p id="kpi-products" class="text-2xl font-bold text-forest-900 mt-1">4</p>
+                    <p class="text-[11px] text-forest-500 mt-1">Live on Shop tab</p>
+                </div>
+                <div class="bg-white border border-cream-200 rounded-2xl p-4 shadow-sm">
+                    <p class="text-xs text-forest-600 font-medium">Logged Batches</p>
+                    <p id="kpi-batches" class="text-2xl font-bold text-forest-900 mt-1">1</p>
+                    <p class="text-[11px] text-forest-500 mt-1">QR Proof ready</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- 1. Add New Produce Item Form -->
+                <div class="bg-white border border-cream-200 rounded-3xl p-5 sm:p-6 shadow-sm">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-8 h-8 rounded-xl bg-forest-100 text-forest-700 flex items-center justify-center">
+                            <i data-lucide="sprout" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg text-forest-900">Add New Produce Item</h3>
+                            <p class="text-xs text-forest-500">Submit produce details to DawnPick. The item is not listed until DawnPick reviews procurement and sets the customer price and available quantity.</p>
+                        </div>
+                    </div>
+
+                    <form id="add-produce-form" onsubmit="addProduceItem(event)" class="space-y-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-forest-800 mb-1">Produce Name</label>
+                            <input type="text" id="prod-name" required placeholder="e.g., Fresh Cherry Tomatoes, Baby Spinach, Farm Eggs"
+                                   class="w-full bg-cream-50 border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest-500">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-forest-800 mb-1">Category</label>
+                                <select id="prod-category" class="w-full bg-cream-50 border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest-500">
+                                    <option value="Vegetables">Vegetables</option>
+                                    <option value="Leafy Greens">Leafy Greens</option>
+                                    <option value="Fruits">Fruits</option>
+                                    <option value="Herbs & Spices">Herbs & Spices</option>
+                                    <option value="Boxes & Bundles">Boxes & Bundles</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-forest-800 mb-1">Price (₹)</label>
+                                <input type="number" id="prod-price" min="1" required placeholder="e.g., 120"
+                                       class="w-full bg-cream-50 border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-forest-800 mb-1">Unit / Weight</label>
+                            <input type="text" id="prod-unit" required placeholder="e.g., 500 g, 1 kg, 2 bunches, 1 box"
+                                   class="w-full bg-cream-50 border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest-500">
+                        </div>
+
+                        <button type="submit" class="w-full bg-forest-700 hover:bg-forest-800 text-white font-semibold py-2.5 rounded-xl text-sm transition-all shadow-sm flex items-center justify-center gap-2">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            Submit Produce for Review
+                        </button>
+                    </form>
+                </div>
+
+                <!-- 2. Log New Harvest Batch Form -->
+                <div class="bg-white border border-cream-200 rounded-3xl p-5 sm:p-6 shadow-sm">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                            <i data-lucide="qr-code" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg text-forest-900">Log New Harvest Batch</h3>
+                            <p class="text-xs text-forest-500">Auto-captures live timestamp & generates QR label</p>
+                        </div>
+                    </div>
+
+                    <form id="harvest-form" onsubmit="createHarvestBatch(event)" class="space-y-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-forest-800 mb-1">Live Timestamp (Auto-Captured)</label>
+                            <div class="flex items-center gap-2 bg-cream-50 border border-cream-200 rounded-xl px-3.5 py-2 text-xs font-mono text-forest-700">
+                                <i data-lucide="clock" class="w-3.5 h-3.5 text-forest-500"></i>
+                                <span id="live-admin-clock">Loading current time...</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-forest-800 mb-1">Batch ID (Optional)</label>
+                                <input type="text" id="admin-batch-id" placeholder="Auto-generated if empty"
+                                       class="w-full bg-cream-50 border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-forest-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-forest-800 mb-1">Produce Type</label>
+                                <input type="text" id="admin-produce-type" required placeholder="e.g., Leafy Greens & Root Veg" value="Mixed Seasonal Harvest"
+                                       class="w-full bg-cream-50 border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-forest-800 mb-1">Harvest Notes</label>
+                            <textarea id="admin-notes" rows="2" required placeholder="e.g., Hand-picked at sunrise, washed in cold spring water, packed in breathable crates."
+                                      class="w-full bg-cream-50 border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest-500">Hand-picked at sunrise, washed clean, and packed immediately for direct delivery.</textarea>
+                        </div>
+                        <div class="border-t border-cream-200 pt-3 space-y-3">
+                            <div class="text-xs font-bold uppercase tracking-wide text-forest-700">Low-cost harvest proof (PDF idea)</div>
+                            <div>
+                                <label class="block text-xs font-semibold text-forest-800 mb-1">Farm / Harvest Location</label>
+                                <input id="admin-farm-location" type="text" placeholder="Farm name, village, district" class="w-full bg-cream-50 border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-forest-800 mb-1">Harvest photo / video reference (optional)</label>
+                                <input id="admin-harvest-media" type="file" accept="image/*,video/*" capture="environment" class="w-full text-xs text-forest-700">
+                                <p class="text-[10px] text-forest-500 mt-1">When cloud-connected, media is uploaded to the DawnPick Google Drive evidence folder. Keep videos under 4 MB for this pilot.</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-forest-800 mb-1">WhatsApp Live Location URL (optional)</label>
+                                <input id="admin-live-location" type="url" placeholder="Paste the shared WhatsApp / Maps live-location link" class="w-full bg-cream-50 border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-forest-800 mb-1">Vehicle GPS trip URL (optional – Method 3)</label>
+                                <input id="admin-gps-trip" type="url" placeholder="Paste tracker dashboard trip-history link" class="w-full bg-cream-50 border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm">
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="captureFarmLocation()" class="flex-1 bg-forest-100 hover:bg-forest-200 text-forest-800 font-semibold px-3 py-2 rounded-lg text-xs">Use device GPS for farm location</button>
+                                <button type="button" onclick="shareHarvestWhatsApp()" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-semibold px-3 py-2 rounded-lg text-xs">Share harvest update on WhatsApp</button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-dawn-500 hover:bg-dawn-600 text-white font-semibold py-2.5 rounded-xl text-sm transition-all shadow-sm flex items-center justify-center gap-2">
+                            <i data-lucide="qr-code" class="w-4 h-4"></i>
+                            Generate Batch & QR Sticker
+                        </button>
+                    </form>
+
+                    <!-- Generated QR Label Preview -->
+                    <div id="generated-qr-wrapper" class="hidden mt-5 pt-5 border-t border-cream-200">
+                        <div class="flex flex-col items-center text-center bg-cream-50 border-2 border-dashed border-forest-300 rounded-2xl p-4" id="printable-qr-card">
+                            <p class="text-[10px] font-bold uppercase tracking-widest text-forest-600">DawnPick • 6-Hr Verified</p>
+                            <h4 id="qr-batch-title" class="font-mono font-bold text-xl text-forest-900 mt-1">DP-2026-B02</h4>
+                            <div class="bg-white p-2 rounded-xl shadow-sm my-3">
+                                <img id="qr-image" src="" alt="Batch QR Code" class="w-36 h-36 mx-auto rounded-lg"
+                                     onerror="this.src='https://placehold.co/150x150/e2ece4/2a5135?text=QR+Code'">
+                            </div>
+                            <p id="qr-type-label" class="text-xs font-semibold text-forest-800"></p>
+                            <p id="qr-timestamp-label" class="text-[11px] text-forest-600 mt-0.5"></p>
+                            <p class="text-[10px] text-forest-500 mt-1">Scan to verify dawn harvest timeline</p>
+                            <p id="qr-public-link" class="text-[10px] text-forest-600 mt-2 break-all"></p>
+                        </div>
+                        <div class="flex gap-2 mt-3">
+                            <button onclick="window.print()" class="flex-1 bg-white border border-forest-300 hover:bg-forest-50 text-forest-800 font-semibold py-2 rounded-xl text-xs flex items-center justify-center gap-1.5">
+                                <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print Label
+                            </button>
+                            <button onclick="openGeneratedInTracker()" class="flex-1 bg-forest-700 hover:bg-forest-800 text-white font-semibold py-2 rounded-xl text-xs flex items-center justify-center gap-1.5">
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> View in Tracker
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white border border-cream-200 rounded-3xl p-5 shadow-sm">
+                <h3 class="font-bold text-forest-900">Batch Journey Updates</h3>
+                <p class="text-xs text-forest-600 mt-1 mb-3">Record packing, dispatch and delivery checkpoints. Each action adds a timestamp to the selected batch.</p>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <select id="journey-batch-select" class="flex-1 bg-cream-50 border border-cream-200 rounded-xl px-3 py-2.5 text-sm"></select>
+                    <button onclick="recordBatchMilestone('Packing & QC')" class="bg-forest-100 hover:bg-forest-200 text-forest-800 font-semibold px-3 py-2 rounded-xl text-xs">Log Packing & QC</button>
+                    <button onclick="recordBatchMilestone('In Transit')" class="bg-forest-100 hover:bg-forest-200 text-forest-800 font-semibold px-3 py-2 rounded-xl text-xs">Log Dispatch</button>
+                    <button onclick="recordBatchMilestone('Delivered Fresh')" class="bg-green-700 hover:bg-green-800 text-white font-semibold px-3 py-2 rounded-xl text-xs">Log Delivery</button>
+                </div>
+            </div>
+
+            <!-- 3. Incoming Orders Table -->
+            <div class="bg-white border border-cream-200 rounded-3xl p-5 sm:p-6 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-xl bg-green-100 text-green-700 flex items-center justify-center">
+                            <i data-lucide="package-check" class="w-4 h-4"></i>
+                        </div>
+                        <h3 class="font-bold text-lg text-forest-900">Incoming Orders</h3>
+                    </div>
+                    <button onclick="refreshFarmerOrders()" class="text-xs font-semibold text-forest-700 underline">Refresh orders</button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-cream-200 text-[11px] uppercase tracking-wider text-forest-600">
+                                <th class="py-2.5 pr-3 font-semibold">Order ID</th>
+                                <th class="py-2.5 pr-3 font-semibold">Customer &amp; Address</th>
+                                <th class="py-2.5 pr-3 font-semibold">Items</th>
+                                <th class="py-2.5 pr-3 font-semibold">Linked Batch</th>
+                                <th class="py-2.5 pr-3 font-semibold">Status</th>
+                                <th class="py-2.5 text-right font-semibold">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-orders-tbody" class="divide-y divide-cream-100 text-xs">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== SLIDE-OVER CART & CHECKOUT DRAWER ==================== -->
+    <div id="cart-backdrop" onclick="toggleCart(false)" class="fixed inset-0 bg-forest-900/40 backdrop-blur-xs z-50 hidden transition-opacity"></div>
+    <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-cream-50 shadow-2xl z-50 flex flex-col transform translate-x-full transition-transform duration-300 ease-in-out">
+        <!-- Drawer Header -->
+        <div class="p-5 border-b border-cream-200 flex items-center justify-between bg-white">
+            <div class="flex items-center gap-2">
+                <i data-lucide="shopping-basket" class="w-5 h-5 text-forest-700"></i>
+                <h3 class="font-serif font-bold text-lg text-forest-900">Your Harvest Basket</h3>
+            </div>
+            <button onclick="toggleCart(false)" class="p-2 rounded-full hover:bg-cream-100 text-forest-600 transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Drawer Body -->
+        <div class="flex-grow overflow-y-auto p-5 space-y-5">
+            <div id="cart-items-container" class="space-y-3"></div>
+
+            <!-- Checkout Form -->
+            <div id="checkout-form-section" class="hidden pt-4 border-t border-cream-200 space-y-3.5">
+                <h4 class="font-bold text-sm text-forest-900 flex items-center gap-1.5">
+                    <i data-lucide="mail-check" class="w-4 h-4 text-forest-600"></i> Verify your email to continue
+                </h4>
+                <div class="space-y-2">
+                    <label class="block text-xs font-medium text-forest-700 mb-1">Email address</label>
+                    <input type="email" id="cust-email" autocomplete="email" placeholder="you@example.com" class="w-full bg-white border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest-500">
+                    <button type="button" onclick="requestCustomerOtp()" id="request-otp-btn" class="w-full border border-forest-300 text-forest-800 font-semibold py-2 rounded-xl text-xs">Send email OTP</button>
+                    <div id="otp-entry-wrap" class="hidden space-y-2">
+                        <input type="text" id="cust-otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit verification code" class="w-full bg-white border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm tracking-widest">
+                        <button type="button" onclick="verifyCustomerOtp()" id="verify-otp-btn" class="w-full bg-forest-700 text-white font-semibold py-2 rounded-xl text-xs">Verify email</button>
+                    </div>
+                    <p id="customer-auth-status" class="text-[11px] text-forest-600">Email verification is required before placing an order.</p>
+                </div>
+                <div id="customer-details-wrap" class="hidden space-y-3">
+                <h4 class="font-bold text-sm text-forest-900 flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4"></i> Delivery Details</h4>
+                <div>
+                    <label class="block text-xs font-medium text-forest-700 mb-1">Full Name</label>
+                    <input type="text" id="cust-name" placeholder="Your full name" class="w-full bg-white border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-forest-700 mb-1">Delivery Address</label>
+                    <input type="text" id="cust-address" placeholder="e.g., 42 Maple Avenue, Apt 3B" class="w-full bg-white border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-forest-700 mb-1">Preferred Delivery Window</label>
+                    <select id="cust-slot" class="w-full bg-white border border-cream-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest-500">
+                        <option value="Morning (7–9 AM)">Morning (7:00 AM – 9:00 AM)</option>
+                        <option value="Mid-Morning (9–11 AM)">Mid-Morning (9:00 AM – 11:00 AM)</option>
+                    </select>
+                </div>
+                <button type="button" onclick="loadCustomerOrderHistory()" class="w-full border border-forest-300 text-forest-800 font-semibold py-2 rounded-xl text-xs">View my order history</button>
+                <div id="customer-order-history" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <!-- Order Confirmation View -->
+            <div id="order-success-view" class="hidden text-center py-6 space-y-4">
+                <div class="w-14 h-14 rounded-full bg-green-100 text-green-700 flex items-center justify-center mx-auto">
+                    <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+                </div>
+                <div>
+                    <h4 class="font-serif font-bold text-xl text-forest-900">Order Confirmed!</h4>
+                    <p class="text-xs text-forest-600 mt-1">Your harvest basket is queued and linked to a 6-hour batch.</p>
+                </div>
+                <div class="bg-white border border-cream-200 rounded-2xl p-4 text-left text-xs space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-forest-500">Tracking ID:</span>
+                        <div class="flex items-center gap-1.5">
+                            <span id="confirm-order-id" class="font-mono font-bold text-sm text-forest-900 bg-forest-50 px-2 py-0.5 rounded-md border border-forest-200"></span>
+                            <button onclick="copyConfirmedOrderId()" class="text-[11px] font-semibold text-forest-700 hover:text-forest-900 underline">Copy ID</button>
+                        </div>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-forest-500">Linked Batch:</span>
+                        <span id="confirm-batch-id" class="font-mono font-semibold text-forest-800"></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-forest-500">Delivery Window:</span>
+                        <span id="confirm-slot" class="font-semibold text-forest-900">Morning (7–9 AM)</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-forest-500">Total:</span>
+                        <span id="confirm-total" class="font-bold text-forest-900">₹0</span>
+                    </div>
+                </div>
+                <div id="upi-payment-panel" class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-left space-y-3">
+                    <div><h5 class="font-bold text-sm text-forest-900">Pay with UPI · Phase 1</h5><p class="text-[11px] text-forest-700">Scan this order-specific QR in Google Pay, PhonePe or BHIM. Pay the exact amount shown.</p></div>
+                    <div class="flex flex-col sm:flex-row items-center gap-4"><img id="upi-qr-image" alt="UPI payment QR" class="w-44 h-44 bg-white p-2 rounded-xl border border-cream-200"/><div class="text-xs space-y-2"><p><b>UPI ID:</b> bharaath@okaxis</p><p><b>Amount:</b> <span id="upi-amount" class="font-bold"></span></p><p><b>Order note:</b> <span id="upi-note" class="font-mono"></span></p><a id="upi-pay-link" class="inline-block bg-forest-700 text-white font-semibold px-3 py-2 rounded-lg" href="#">Open UPI app</a></div></div>
+                    <div class="border-t border-amber-200 pt-3 space-y-2"><label class="block text-xs font-semibold text-forest-800">After paying, enter the UPI transaction ID / UTR</label><input id="upi-utr-input" maxlength="22" autocomplete="off" placeholder="e.g. 612345678901" class="w-full bg-white border border-cream-300 rounded-xl px-3 py-2.5 text-sm"/><button id="upi-submit-reference" onclick="submitUpiReference()" class="w-full bg-forest-700 text-white font-semibold py-2.5 rounded-xl text-xs">I have paid — Submit reference</button><p id="upi-payment-status" class="text-[11px] text-forest-700">Payment remains pending until DawnPick manually checks the bank/UPI receipt.</p></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button onclick="trackConfirmedOrderNow()" class="w-full bg-dawn-500 hover:bg-dawn-600 text-white font-semibold py-2.5 rounded-xl text-sm flex items-center justify-center gap-1.5">
+                        <i data-lucide="radar" class="w-4 h-4"></i> Track This Order Now
+                    </button>
+                    <button onclick="resetAfterOrder()" class="w-full bg-forest-700 hover:bg-forest-800 text-white font-semibold py-2.5 rounded-xl text-sm">
+                        Continue Shopping
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Drawer Footer -->
+        <div id="cart-footer" class="p-5 bg-white border-t border-cream-200 space-y-3">
+            <div class="flex justify-between items-center">
+                <span class="text-sm text-forest-600">Total Amount</span>
+                <span id="cart-total-price" class="text-xl font-bold text-forest-900">₹0</span>
+            </div>
+            <button onclick="placeOrder()" id="checkout-btn" disabled class="w-full bg-forest-700 hover:bg-forest-800 disabled:bg-cream-300 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-xl text-sm transition-all shadow-sm flex items-center justify-center gap-2">
+                Confirm Order
+            </button>
+        </div>
+    </aside>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-forest-900 text-cream-50 px-4 py-2.5 rounded-full text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+        <i data-lucide="check" class="w-4 h-4 text-green-400"></i>
+        <span id="toast-msg">Updated!</span>
+    </div>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="border-t border-cream-200 bg-cream-100/60 mt-12 py-6">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-forest-600">
+            <p>© 2026 <strong>DawnPick</strong> • Picked at Dawn. On Your Table in 6 Hours.</p>
+            <p>Farm-to-Table Pilot • Cloud records when connected; demo data otherwise</p>
+        </div>
+    </footer>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script>
+        const STORAGE_PRODUCTS_KEY = 'dawnpick_products_v2';
+        const STORAGE_BATCHES_KEY  = 'dawnpick_batches_v2';
+        const STORAGE_ORDERS_KEY   = 'dawnpick_orders_v3';
+        const STORAGE_ORDER_SEQ_KEY = 'dawnpick_order_seq_v2';
+
+        const ORDER_STAGES = [
+            'Order Placed',
+            'Harvest Linked',
+            'Packed & Labeled',
+            'Out for Delivery',
+            'Delivered'
+        ];
+
+        // Product photography is served from Unsplash. Keep category fallbacks so
+        // farmer-added products also receive a relevant photograph automatically.
+        const CATEGORY_IMAGES = {
+            'Vegetables': 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=1000&q=85',
+            'Leafy Greens': 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=1000&q=85',
+            'Fruits': 'https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=1000&q=85',
+            'Herbs & Spices': 'https://images.unsplash.com/photo-1500651230702-0e2d8a49d4ad?auto=format&fit=crop&w=1000&q=85',
+            'Boxes & Bundles': 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1000&q=85'
+        };
+
+        // No seeded products, batches or customer orders. The catalogue starts empty
+        // and is populated only from the connected Google Sheets backend.
+        let PRODUCTS = [];
+        let BATCHES = {};
+        let ORDERS = [];
+        let orderSeq = 1;
+
+
+
+        let cart = [];
+        let activeCategory = 'All';
+        let activeTrackerMode = 'order';
+        let lastGeneratedBatchCode = '';
+        let lastConfirmedOrderId = '';
+        let CUSTOMER_SESSION = '';
+        let CUSTOMER_EMAIL = '';
+        let CUSTOMER_PROFILE = null;
+        let CURRENT_PAYMENT_ORDER_ID = '';
+        const DAWNPICK_UPI_ID = 'bharaath@okaxis';
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_PRODUCTS_KEY, JSON.stringify(PRODUCTS));
+                localStorage.setItem(STORAGE_BATCHES_KEY, JSON.stringify(BATCHES));
+                localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(ORDERS));
+                localStorage.setItem(STORAGE_ORDER_SEQ_KEY, String(orderSeq));
+            } catch (e) {
+                console.warn('localStorage error:', e);
+            }
+        }
+
+        // ---------- SEPARATE FARMER AUTHENTICATION ----------
+        let FARMER_AUTHENTICATED = false;
+        function openFarmerLogin() {
+            const saved = (()=>{try{return JSON.parse(localStorage.getItem(CLOUD_SETTINGS_KEY)||'{}')}catch(_){return {}}})();
+            document.getElementById('farmer-login-url').value = saved.apiUrl || '';
+            document.getElementById('farmer-login-id').value = saved.farmerId || '';
+            document.getElementById('farmer-login-token').value = '';
+            document.getElementById('farmer-login-status').textContent = 'Customer accounts use email OTP under My Account.';
+            document.getElementById('farmer-login-modal').classList.remove('hidden');
+        }
+        function closeFarmerLogin(){ document.getElementById('farmer-login-modal').classList.add('hidden'); }
+        async function farmerLogin(){
+            const url=document.getElementById('farmer-login-url').value.trim();
+            const id=document.getElementById('farmer-login-id').value.trim().toUpperCase();
+            const token=document.getElementById('farmer-login-token').value.trim();
+            const status=document.getElementById('farmer-login-status');
+            const btn=document.getElementById('farmer-login-submit');
+            if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(url)) { status.textContent='Enter the deployed Apps Script Web App URL ending in /exec.'; return; }
+            if(!id || !token){status.textContent='Enter both Farmer ID and access token.';return;}
+            btn.disabled=true; btn.textContent='Verifying…'; status.textContent='Checking farmer credentials securely…';
+            try{
+                const rid=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b=>b.toString(16).padStart(2,'0')).join('');
+                await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'farmerLogin',farmerId:id,token,payload:{},requestId:rid})});
+                let result=null;
+                for(let i=0;i<8;i++){
+                    await new Promise(r=>setTimeout(r,650));
+                    const response=await new Promise((resolve,reject)=>{
+                        const cb='dp_login_'+Math.random().toString(36).slice(2), script=document.createElement('script'), timer=setTimeout(()=>{delete window[cb];script.remove();reject(new Error('Login verification timed out.'));},8000);
+                        window[cb]=data=>{clearTimeout(timer);delete window[cb];script.remove();resolve(data)};
+                        const u=new URL(url);u.searchParams.set('action','result');u.searchParams.set('rid',rid);u.searchParams.set('callback',cb);script.onerror=()=>{clearTimeout(timer);delete window[cb];script.remove();reject(new Error('Could not contact Apps Script.'))};script.src=u.toString();document.head.appendChild(script);
+                    });
+                    if(response && !response.pending){result=response;break;}
+                }
+                if(!result || !result.ok) throw new Error(result?.error || 'Could not verify farmer login.');
+                CLOUD={apiUrl:url,farmerId:id,token}; localStorage.setItem(CLOUD_SETTINGS_KEY,JSON.stringify({apiUrl:url,farmerId:id}));
+                FARMER_AUTHENTICATED=true;
+                ['nav-admin','mob-nav-admin'].forEach(x=>document.getElementById(x).classList.remove('hidden'));
+                document.getElementById('cloud-api-url').value=url; document.getElementById('cloud-farmer-id').value=id; document.getElementById('cloud-farmer-token').value='';
+                status.textContent='Welcome, '+(result.result?.name || 'Farmer')+'.';
+                closeFarmerLogin(); updateCloudBadge('Farmer signed in',true); await refreshCloudData(); await refreshFarmerOrders(); switchTab('admin');
+            }catch(err){status.textContent=err.message || 'Farmer login failed.';}
+            finally{btn.disabled=false;btn.textContent='Sign in to Farmer Portal';}
+        }
+        function farmerLogout(){ FARMER_AUTHENTICATED=false; CLOUD.token=''; document.getElementById('cloud-farmer-token').value=''; ['nav-admin','mob-nav-admin'].forEach(x=>document.getElementById(x).classList.add('hidden')); switchTab('shop'); showToast('Farmer signed out.'); }
+
+        // ---------- GOOGLE SHEETS + APPS SCRIPT INTEGRATION ----------
+        const CLOUD_SETTINGS_KEY = 'dawnpick_cloud_settings_v1';
+        // Public Apps Script endpoint: required for customer OTP even when no farmer has logged in.
+        const DEFAULT_CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbxvweHp0rU3ZsJqyc6IlWmT6QR-euoACPYATEPrIdAQ-CMJ0igWXTiKAn4qCwu4P-bG/exec';
+        let CLOUD = (() => { try { const c=JSON.parse(localStorage.getItem(CLOUD_SETTINGS_KEY) || '{}'); c.token=''; c.apiUrl=c.apiUrl || DEFAULT_CLOUD_API_URL; return c; } catch (_) { return {apiUrl:DEFAULT_CLOUD_API_URL}; } })();
+        function cloudConfigured() { return !!(CLOUD.apiUrl && /^https:\/\/script\.google\.com\/macros\/s\//.test(CLOUD.apiUrl)); }
+        function cloudWriteReady() { return cloudConfigured() && !!(CLOUD.farmerId && CLOUD.token); }
+        function updateCloudBadge(message, good=false) {
+            const el = document.getElementById('cloud-status'); if (el) { el.textContent = message; el.className = 'text-xs font-semibold rounded-full px-3 py-1 ' + (good ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'); }
+            const label = document.getElementById('admin-storage-label'); if (label) label.textContent = good ? 'Google Sheets + Drive connected' : 'Demo / Local mode';
+        }
+        function saveCloudSettings() {
+            CLOUD = { apiUrl: document.getElementById('cloud-api-url').value.trim(), farmerId: document.getElementById('cloud-farmer-id').value.trim().toUpperCase(), token: document.getElementById('cloud-farmer-token').value.trim() };
+            if (!CLOUD.apiUrl || !CLOUD.farmerId || !CLOUD.token) return showToast('Enter Apps Script URL, Farmer ID and access token.');
+            if (!/^https:\/\/script\.google\.com\/macros\/s\//.test(CLOUD.apiUrl)) return showToast('Use the deployed Google Apps Script Web App URL.');
+            localStorage.setItem(CLOUD_SETTINGS_KEY, JSON.stringify({apiUrl:CLOUD.apiUrl,farmerId:CLOUD.farmerId}));
+            updateCloudBadge('Connecting…'); refreshCloudData();
+        }
+        function cloudJsonp(params) {
+            return new Promise((resolve, reject) => {
+                const cb = 'dp_cb_' + Math.random().toString(36).slice(2);
+                const script = document.createElement('script');
+                const timer = setTimeout(() => { cleanup(); reject(new Error('Cloud read timed out')); }, 15000);
+                function cleanup(){ clearTimeout(timer); delete window[cb]; script.remove(); }
+                window[cb] = data => { cleanup(); resolve(data); };
+                const url = new URL(CLOUD.apiUrl); Object.entries({...params, callback:cb}).forEach(([k,v])=>url.searchParams.set(k,String(v)));
+                script.onerror = () => { cleanup(); reject(new Error('Could not reach Apps Script. Check deployment access and URL.')); };
+                script.src = url.toString(); document.head.appendChild(script);
+            });
+        }
+        async function cloudPost(action, payload) {
+            if (!cloudWriteReady()) throw new Error('Enter the farmer access token and click Save & Connect before writing.');
+            const body = { action, farmerId: CLOUD.farmerId, token: CLOUD.token, payload };
+            // text/plain is a CORS-simple request. Apps Script writes the record; then we re-read via JSONP.
+            await fetch(CLOUD.apiUrl, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body) });
+            return { submitted:true };
+        }
+        async function farmerApi(action, payload={}) {
+            if (!cloudWriteReady() || !FARMER_AUTHENTICATED) throw new Error('Farmer login is required.');
+            const requestId=newRequestId();
+            await fetch(CLOUD.apiUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,farmerId:CLOUD.farmerId,token:CLOUD.token,payload,requestId})});
+            for(let i=0;i<12;i++){ await new Promise(r=>setTimeout(r,650)); const result=await cloudJsonp({action:'result',rid:requestId}); if(result?.pending) continue; if(!result?.ok) throw new Error(result?.error || 'Farmer action failed.'); return result.result; }
+            throw new Error('No server confirmation received. Check Apps Script Executions.');
+        }
+        async function refreshFarmerOrders(){
+            if(!FARMER_AUTHENTICATED) return;
+            try { const r=await farmerApi('farmerGetOrders',{}); ORDERS=(r.orders||[]).map(o=>({...o,items:(o.items||[]).map(x=>`${x.qty}× ${x.name}`).join(', '),batchId:o.batchId||''})); renderAdminOrders(); }
+            catch(e){ showToast(e.message || 'Could not load shared orders.'); }
+        }
+        async function reviewUpiPayment(orderId,decision){
+            try { await farmerApi('farmerReviewPayment',{orderId,decision}); await refreshFarmerOrders(); showToast(decision==='verify'?'Payment verified. Order accepted.':'Payment rejected.'); }
+            catch(e){ showToast(e.message || 'Payment review failed.'); }
+        }
+
+        async function refreshCloudData() {
+            if (!cloudConfigured()) { updateCloudBadge('Demo / Local mode'); return; }
+            try {
+                updateCloudBadge('Loading shared data…');
+                const result = await cloudJsonp({ action:'bootstrap' });
+                if (!result || !result.ok) throw new Error(result?.error || 'Cloud response was invalid.');
+                PRODUCTS = Array.isArray(result.products) ? result.products : [];
+                BATCHES = {}; (result.batches || []).forEach(b => BATCHES[b.code] = b);
+                // Customer/public bootstrap intentionally excludes private order PII.
+                saveState(); renderCategoryFilters(); renderProducts(); renderBatchChips(); renderJourneyBatchOptions();
+                updateAdminKPIs(); updateCloudBadge('Google Sheets + Drive connected', true);
+                showToast(`Shared catalog loaded: ${PRODUCTS.length} products, ${Object.keys(BATCHES).length} batches.`);
+            } catch (err) { updateCloudBadge('Cloud unavailable – local data'); showToast(err.message || 'Cloud connection failed.'); }
+        }
+        function fileAsBase64(file) {
+            return new Promise((resolve,reject)=>{ const r=new FileReader(); r.onload=()=>resolve(String(r.result).split(',')[1] || ''); r.onerror=reject; r.readAsDataURL(file); });
+        }
+        function formatCloudError(err) { return err && err.message ? err.message : 'Cloud operation failed.'; }
+
+        // ---------- INIT ----------
+        document.addEventListener('DOMContentLoaded', () => {
+            // Clear only legacy seeded demo data from previous builds. Cloud connection
+            // settings are deliberately preserved; the farmer token remains session-only.
+            ['dawnpick_products_v1','dawnpick_batches_v1','dawnpick_orders_v2','dawnpick_order_seq_v1'].forEach(k => localStorage.removeItem(k));
+            if (CLOUD.apiUrl) document.getElementById('cloud-api-url').value = CLOUD.apiUrl;
+            if (CLOUD.farmerId) document.getElementById('cloud-farmer-id').value = CLOUD.farmerId;
+            // Access token is session-only and is deliberately not persisted to LocalStorage.
+            if (CLOUD.apiUrl && CLOUD.farmerId) updateCloudBadge('Cloud configured – enter token to write');
+            saveState();
+            renderCategoryFilters();
+            renderProducts();
+            renderOrderChips();
+            renderBatchChips();
+            verifyOrder();
+            verifyBatch();
+            renderAdminOrders();
+            renderJourneyBatchOptions();
+            updateAdminKPIs();
+            const hashMatch = window.location.hash.match(/(?:^#|&)batch=([^&]+)/i);
+            if (hashMatch) {
+                document.getElementById('batch-input').value = decodeURIComponent(hashMatch[1]);
+                switchTrackerMode('batch');
+                verifyBatch();
+                switchTab('tracker');
+            }
+            updateLiveClock();
+            setInterval(updateLiveClock, 1000);
+            lucide.createIcons();
+            if (cloudConfigured()) refreshCloudData();
+        });
+
+        // ---------- TAB SWITCHING ----------
+        function switchTab(tabId) {
+            if (tabId === 'admin' && !FARMER_AUTHENTICATED) { openFarmerLogin(); return; }
+            ['shop', 'tracker', 'admin'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                const dBtn = document.getElementById(`nav-${t}`);
+                dBtn.classList.remove('bg-forest-700', 'text-white', 'shadow-sm');
+                dBtn.classList.add('text-forest-800', 'hover:bg-cream-200');
+                const mBtn = document.getElementById(`mob-nav-${t}`);
+                mBtn.classList.remove('bg-forest-700', 'text-white');
+                mBtn.classList.add('text-forest-800', 'bg-cream-100');
+            });
+
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            const activeD = document.getElementById(`nav-${tabId}`);
+            activeD.classList.add('bg-forest-700', 'text-white', 'shadow-sm');
+            activeD.classList.remove('text-forest-800', 'hover:bg-cream-200');
+
+            const activeM = document.getElementById(`mob-nav-${tabId}`);
+            activeM.classList.add('bg-forest-700', 'text-white');
+            activeM.classList.remove('text-forest-800', 'bg-cream-100');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (tabId === 'admin' && FARMER_AUTHENTICATED) refreshFarmerOrders();
+            lucide.createIcons();
+        }
+
+        // ---------- SHOP CATALOG & FILTERS ----------
+        function renderCategoryFilters() {
+            const categories = ['All', ...new Set(PRODUCTS.map(p => p.category))];
+            const container = document.getElementById('category-filters');
+            container.innerHTML = categories.map(cat => {
+                const isActive = activeCategory === cat;
+                return `<button onclick="setCategory('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border ${
+                    isActive
+                        ? 'bg-forest-700 text-white border-forest-700 shadow-xs'
+                        : 'bg-white text-forest-700 border-cream-200 hover:bg-forest-50'
+                }">${cat}</button>`;
+            }).join('');
+        }
+
+        function setCategory(cat) {
+            activeCategory = cat;
+            renderCategoryFilters();
+            renderProducts();
+        }
+
+        function renderProducts() {
+            const filtered = activeCategory === 'All'
+                ? PRODUCTS
+                : PRODUCTS.filter(p => p.category === activeCategory);
+
+            document.getElementById('catalog-count').textContent = `${PRODUCTS.length} item${PRODUCTS.length === 1 ? '' : 's'} available`;
+
+            const container = document.getElementById('product-cards-container');
+            container.innerHTML = filtered.map(p => `
+                <div class="bg-white border border-cream-200 rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
+                    <div class="h-36 relative overflow-hidden bg-forest-50">
+                        <img
+                            src="${p.image || CATEGORY_IMAGES[p.category] || CATEGORY_IMAGES['Boxes & Bundles']}"
+                            alt="Fresh ${p.name}"
+                            loading="lazy"
+                            class="w-full h-full object-cover"
+                            onerror="this.onerror=null;this.src='${CATEGORY_IMAGES['Boxes & Bundles']}'"
+                        />
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-black/10"></div>
+                        <div class="absolute inset-x-0 top-0 p-4 flex justify-between items-start gap-2">
+                            <span class="bg-white/95 text-forest-800 text-[10px] font-bold px-2.5 py-1 rounded-full shadow-xs">${p.category}</span>
+                            <span class="bg-white/90 text-forest-800 text-[10px] font-semibold px-2 py-0.5 rounded-md">${p.unit}</span>
+                        </div>
+                    </div>
+                    <div class="p-4 flex-grow flex flex-col justify-between">
+                        <div>
+                            <h4 class="font-serif font-bold text-base text-forest-900 leading-snug">${p.name}</h4>
+                            <p class="text-[11px] text-forest-600 mt-1.5 leading-relaxed">${p.desc || 'Harvested at dawn and packed fresh for direct delivery.'}</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-cream-100 flex items-center justify-between gap-2">
+                            <div>
+                                <p class="text-[10px] uppercase tracking-wider text-forest-500 font-semibold">${p.unit}</p>
+                                <p class="text-xl font-bold text-forest-900">₹${p.price}</p>
+                            </div>
+                            <button onclick="addToCart('${p.id}')" class="bg-forest-700 hover:bg-forest-800 active:scale-95 text-white font-semibold text-xs px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-1 shadow-sm">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // ---------- CART & CHECKOUT ----------
+        function addToCart(productId) {
+            const product = PRODUCTS.find(p => p.id === productId);
+            if (!product) return;
+            const existing = cart.find(i => i.id === productId);
+            if (existing) existing.qty += 1;
+            else cart.push({ ...product, qty: 1 });
+            updateCartUI();
+            showToast(`Added ${product.name} to basket`);
+        }
+
+        function changeQty(productId, delta) {
+            const item = cart.find(i => i.id === productId);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) cart = cart.filter(i => i.id !== productId);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+            const totalPrice = cart.reduce((s, i) => s + i.price * i.qty, 0);
+
+            document.getElementById('cart-badge').textContent = totalQty;
+            document.getElementById('cart-total-price').textContent = `₹${totalPrice}`;
+
+            const container = document.getElementById('cart-items-container');
+            const checkoutForm = document.getElementById('checkout-form-section');
+            const checkoutBtn = document.getElementById('checkout-btn');
+            const footer = document.getElementById('cart-footer');
+            const successView = document.getElementById('order-success-view');
+
+            successView.classList.add('hidden');
+            footer.classList.remove('hidden');
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 text-forest-500">
+                        <i data-lucide="shopping-basket" class="w-12 h-12 mx-auto mb-3 opacity-30"></i>
+                        <p class="text-sm font-medium">Your basket is empty.</p>
+                        <p class="text-xs mt-1">Add fresh produce to place an order.</p>
+                    </div>`;
+                checkoutForm.classList.remove('hidden');
+                checkoutBtn.disabled = true;
+            } else {
+                container.innerHTML = cart.map(item => `
+                    <div class="bg-white border border-cream-200 rounded-2xl p-3 flex items-center justify-between gap-3">
+                        <div class="flex-grow">
+                            <h5 class="font-semibold text-sm text-forest-900 leading-tight">${item.name}</h5>
+                            <p class="text-xs text-forest-600 mt-0.5">₹${item.price} / ${item.unit}</p>
+                        </div>
+                        <div class="flex items-center gap-2 bg-cream-50 border border-cream-200 rounded-xl p-1">
+                            <button onclick="changeQty('${item.id}', -1)" class="w-6 h-6 rounded-lg bg-white hover:bg-cream-200 flex items-center justify-center text-forest-800 font-bold text-xs">-</button>
+                            <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+                            <button onclick="changeQty('${item.id}', 1)" class="w-6 h-6 rounded-lg bg-white hover:bg-cream-200 flex items-center justify-center text-forest-800 font-bold text-xs">+</button>
+                        </div>
+                    </div>`).join('');
+                checkoutForm.classList.remove('hidden');
+                checkoutBtn.disabled = false;
+            }
+            lucide.createIcons();
+        }
+
+        function openCustomerAccount() { toggleCart(true); document.getElementById('cust-email').focus(); }
+
+        function toggleCart(open) {
+            if (open) updateCartUI();
+            document.getElementById('cart-backdrop').classList.toggle('hidden', !open);
+            document.getElementById('cart-drawer').classList.toggle('translate-x-full', !open);
+        }
+
+        function newRequestId() {
+            const bytes = new Uint8Array(16); crypto.getRandomValues(bytes);
+            return Array.from(bytes).map(b=>b.toString(16).padStart(2,'0')).join('');
+        }
+        async function customerApi(action, payload) {
+            if (!cloudConfigured()) throw new Error('Customer sign-in service is temporarily unavailable. Please try again later.');
+            const requestId = newRequestId();
+            await fetch(CLOUD.apiUrl, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action, requestId, payload})});
+            for (let i=0;i<12;i++) {
+                await new Promise(r=>setTimeout(r,700));
+                const result = await cloudJsonp({action:'result', rid:requestId});
+                if (result && result.pending) continue;
+                if (!result || !result.ok) throw new Error(result?.error || 'Could not complete the request.');
+                return result.result;
+            }
+            throw new Error('The server did not confirm the request. Check Apps Script Executions and try again.');
+        }
+        async function requestCustomerOtp() {
+            const email = document.getElementById('cust-email').value.trim().toLowerCase();
+            if (!email) return showToast('Enter your email address.');
+            const btn=document.getElementById('request-otp-btn'); btn.disabled=true; btn.textContent='Sending…';
+            try {
+                await customerApi('customerRequestOtp',{email});
+                CUSTOMER_EMAIL=email;
+                document.getElementById('otp-entry-wrap').classList.remove('hidden');
+                document.getElementById('customer-auth-status').textContent='If the address is valid, a code has been sent. Check your inbox and spam folder.';
+                showToast('Verification email requested.');
+            } catch(e) { showToast(e.message || 'Could not send verification email.'); }
+            finally { btn.disabled=false; btn.textContent='Resend email OTP'; }
+        }
+        async function verifyCustomerOtp() {
+            const email=document.getElementById('cust-email').value.trim().toLowerCase();
+            const otp=document.getElementById('cust-otp').value.trim();
+            const btn=document.getElementById('verify-otp-btn'); btn.disabled=true; btn.textContent='Verifying…';
+            try {
+                const result=await customerApi('customerVerifyOtp',{email,otp});
+                CUSTOMER_SESSION=result.sessionToken; CUSTOMER_EMAIL=email; CUSTOMER_PROFILE=result.customer;
+                document.getElementById('customer-details-wrap').classList.remove('hidden');
+                document.getElementById('customer-auth-status').textContent='Verified: '+email;
+                document.getElementById('cust-email').readOnly=true;
+                showToast('Email verified successfully.');
+                loadCustomerOrderHistory();
+            } catch(e) { showToast(e.message || 'Verification failed.'); }
+            finally { btn.disabled=false; btn.textContent='Verify email'; }
+        }
+        async function loadCustomerOrderHistory() {
+            if (!CUSTOMER_SESSION) return showToast('Verify your email first.');
+            const host=document.getElementById('customer-order-history'); host.innerHTML='<p class="text-xs text-forest-500">Loading your orders…</p>';
+            try {
+                const result=await customerApi('customerGetOrders',{sessionToken:CUSTOMER_SESSION});
+                if (!result.orders.length) { host.innerHTML='<p class="text-xs text-forest-500">No previous orders yet. Your first order will appear here.</p>'; return; }
+                host.innerHTML='<h5 class="font-semibold text-xs text-forest-900">Your previous orders</h5>'+result.orders.map(o=>`<div class="rounded-xl border border-cream-200 bg-white p-3 text-xs"><div class="flex justify-between gap-2"><b>${escapeCustomerText(o.id)}</b><b>₹${Number(o.total).toLocaleString('en-IN')}</b></div><p class="text-forest-600 mt-1">${escapeCustomerText(o.status)} · ${escapeCustomerText(o.createdAt)}</p><p class="text-forest-700 mt-1">${(o.items||[]).map(x=>`${Number(x.qty)} × ${escapeCustomerText(x.name)}`).join(', ')}</p><div class="mt-2 border-t pt-2">${(o.history||[]).map(h=>`<p class="text-forest-500">• ${escapeCustomerText(h.stage)} — ${escapeCustomerText(h.note||'')}</p>`).join('')}</div></div>`).join('');
+            } catch(e) { host.textContent=e.message || 'Could not load order history.'; }
+        }
+        function escapeCustomerText(value) { return String(value ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+        async function placeOrder() {
+            if (!CUSTOMER_SESSION) return showToast('Verify your email before placing an order.');
+            const name = document.getElementById('cust-name').value.trim();
+            const address = document.getElementById('cust-address').value.trim();
+
+            if (!name || !address) {
+                showToast('Please fill in Name and Address');
+                return;
+            }
+
+            const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+            const slot = document.getElementById('cust-slot').value;
+            let saved;
+            try {
+                saved = await customerApi('customerCreateOrder', {sessionToken:CUSTOMER_SESSION,name,address,slot,items:cart.map(i=>({id:i.id,name:i.name,qty:i.qty,price:i.price,unit:i.unit}))});
+            } catch(e) { showToast(e.message || 'Order could not be saved.'); return; }
+            const orderId = saved.orderId;
+            const linkedBatchId = 'To be assigned';
+            CURRENT_PAYMENT_ORDER_ID = orderId;
+            const nowTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+            const newOrder = {id:orderId,name,email:CUSTOMER_EMAIL,address,items:cart.map(i=>`${i.qty}x ${i.name}`).join(', '),slot,status:'Awaiting Payment',paymentStatus:'Pending',total:saved.total,createdAt:nowTime,history:[{stage:'Order Placed',time:nowTime,note:'Order saved to DawnPick customer account.'}]};
+            ORDERS.unshift(newOrder); saveState();
+            renderOrderChips();
+            renderAdminOrders();
+            updateAdminKPIs();
+
+            lastConfirmedOrderId = orderId;
+            document.getElementById('cust-name').value = '';
+            document.getElementById('cust-address').value = '';
+
+            document.getElementById('cart-items-container').innerHTML = '';
+            document.getElementById('checkout-form-section').classList.add('hidden');
+            document.getElementById('cart-footer').classList.add('hidden');
+            document.getElementById('order-success-view').classList.remove('hidden');
+
+            document.getElementById('confirm-order-id').textContent = orderId;
+            document.getElementById('confirm-batch-id').textContent = linkedBatchId;
+            document.getElementById('confirm-slot').textContent = slot;
+            document.getElementById('confirm-total').textContent = `₹${Number(saved.total).toFixed(2)}`;
+            showUpiPayment(orderId, Number(saved.total));
+
+            cart = [];
+            document.getElementById('cart-badge').textContent = '0';
+            lucide.createIcons();
+        }
+
+        function showUpiPayment(orderId, amount){
+            const params=new URLSearchParams({pa:DAWNPICK_UPI_ID,pn:'DawnPick',am:amount.toFixed(2),cu:'INR',tn:`DawnPick ${orderId}`});
+            const uri='upi://pay?'+params.toString();
+            document.getElementById('upi-qr-image').src='https://api.qrserver.com/v1/create-qr-code/?size=240x240&data='+encodeURIComponent(uri);
+            document.getElementById('upi-pay-link').href=uri;
+            document.getElementById('upi-amount').textContent='₹'+amount.toFixed(2);
+            document.getElementById('upi-note').textContent=orderId;
+            document.getElementById('upi-utr-input').value='';
+            document.getElementById('upi-payment-status').textContent='Payment is pending until DawnPick manually checks the bank/UPI receipt.';
+            document.getElementById('upi-submit-reference').disabled=false;
+        }
+        async function submitUpiReference(){
+            const reference=document.getElementById('upi-utr-input').value.trim();
+            const btn=document.getElementById('upi-submit-reference');
+            if(!CURRENT_PAYMENT_ORDER_ID) return showToast('No active order found.');
+            if(!/^[a-zA-Z0-9]{8,22}$/.test(reference)) return showToast('Enter a valid UPI transaction ID / UTR.');
+            btn.disabled=true; btn.textContent='Submitting…';
+            try{ const r=await customerApi('customerSubmitPaymentReference',{sessionToken:CUSTOMER_SESSION,orderId:CURRENT_PAYMENT_ORDER_ID,reference}); document.getElementById('upi-payment-status').textContent='Reference submitted. DawnPick will verify the credit manually; your order is not yet confirmed.'; btn.textContent='Reference submitted'; showToast('UPI reference submitted for manual verification.'); }
+            catch(e){ btn.disabled=false; btn.textContent='I have paid — Submit reference'; showToast(e.message || 'Could not submit payment reference.'); }
+        }
+
+        function copyConfirmedOrderId() {
+            if (!lastConfirmedOrderId) return;
+            const temp = document.createElement('textarea');
+            temp.value = lastConfirmedOrderId;
+            document.body.appendChild(temp);
+            temp.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(temp);
+            showToast(`Copied ${lastConfirmedOrderId}`);
+        }
+
+        function trackConfirmedOrderNow() {
+            if (!lastConfirmedOrderId) return;
+            toggleCart(false);
+            switchTrackerMode('order');
+            document.getElementById('order-track-input').value = lastConfirmedOrderId;
+            verifyOrder();
+            switchTab('tracker');
+            setTimeout(() => updateCartUI(), 300);
+        }
+
+        function resetAfterOrder() {
+            toggleCart(false);
+            setTimeout(() => updateCartUI(), 300);
+        }
+
+        // ---------- TRACKER MODE SWITCHER & ORDER TRACKING ----------
+        function switchTrackerMode(mode) {
+            activeTrackerMode = mode;
+            const isOrder = mode === 'order';
+            document.getElementById('tracker-mode-order').classList.toggle('hidden', !isOrder);
+            document.getElementById('tracker-mode-batch').classList.toggle('hidden', isOrder);
+
+            const orderBtn = document.getElementById('mode-btn-order');
+            const batchBtn = document.getElementById('mode-btn-batch');
+            orderBtn.className = isOrder
+                ? 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-forest-700 text-white shadow-sm flex items-center justify-center gap-2'
+                : 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all text-forest-800 hover:bg-cream-200 flex items-center justify-center gap-2';
+            batchBtn.className = !isOrder
+                ? 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-forest-700 text-white shadow-sm flex items-center justify-center gap-2'
+                : 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all text-forest-800 hover:bg-cream-200 flex items-center justify-center gap-2';
+            lucide.createIcons();
+        }
+
+        function renderOrderChips() {
+            const container = document.getElementById('order-chips-container');
+            container.innerHTML = ORDERS.slice(0, 6).map(o => `
+                <button onclick="document.getElementById('order-track-input').value='${o.id}'; verifyOrder();"
+                        class="bg-white hover:bg-forest-50 border border-cream-200 text-forest-800 font-mono font-semibold px-2.5 py-1 rounded-lg transition-colors">
+                    ${o.id}
+                </button>`).join('');
+        }
+
+        function verifyOrder() {
+            const code = document.getElementById('order-track-input').value.trim().toUpperCase();
+            const order = ORDERS.find(o => o.id.toUpperCase() === code);
+            if (!order) {
+                showToast(`Order "${code}" was not found. Check the order ID and try again.`);
+                return;
+            }
+
+            const stageIdx = Math.max(0, ORDER_STAGES.indexOf(order.status));
+            const pct = Math.round(((stageIdx + 1) / ORDER_STAGES.length) * 100);
+
+            document.getElementById('ord-res-id').textContent = order.id;
+            document.getElementById('ord-res-status-badge').textContent = order.status;
+            document.getElementById('ord-res-meta').textContent = `${order.name} • Placed ${order.createdAt || 'Today'}`;
+            document.getElementById('ord-res-total').textContent = `₹${order.total}`;
+            document.getElementById('ord-res-pct').textContent = `${pct}%`;
+            document.getElementById('ord-res-bar').style.width = `${pct}%`;
+
+            document.getElementById('ord-res-steps').innerHTML = ORDER_STAGES.map((stage, i) => {
+                const done = i <= stageIdx;
+                return `
+                    <div class="rounded-xl p-2 border ${done ? 'bg-forest-700 text-white border-forest-700' : 'bg-white text-forest-500 border-cream-200'} text-center">
+                        <div class="font-bold text-[10px] opacity-80">Step ${i + 1}</div>
+                        <div class="font-semibold leading-tight mt-0.5">${stage}</div>
+                    </div>`;
+            }).join('');
+
+            document.getElementById('ord-res-recipient').textContent = `${order.name} (${order.phone})`;
+            document.getElementById('ord-res-address').textContent = order.address;
+            document.getElementById('ord-res-slot').textContent = `Slot: ${order.slot}`;
+            document.getElementById('ord-res-items').textContent = order.items;
+            document.getElementById('ord-res-payment').textContent = `Payment: ${order.payment || 'Standard'}`;
+
+            const history = order.history && order.history.length
+                ? order.history
+                : [{ stage: order.status, time: 'Updated', note: 'Current order status.' }];
+
+            document.getElementById('ord-res-history').innerHTML = history.map(h => `
+                <div class="flex items-start justify-between gap-3 bg-cream-50 border border-cream-200 rounded-xl px-3.5 py-2.5 text-xs">
+                    <div>
+                        <span class="font-bold text-forest-900">${h.stage}</span>
+                        <p class="text-forest-600 mt-0.5">${h.note}</p>
+                    </div>
+                    <span class="font-mono text-[11px] text-forest-700 bg-forest-100 px-2 py-0.5 rounded shrink-0">${h.time}</span>
+                </div>`).join('');
+
+            const linkedBatch = BATCHES[order.batchId];
+            document.getElementById('ord-linked-batch-code').textContent = order.batchId || 'Not linked';
+            document.getElementById('ord-linked-batch-meta').textContent = linkedBatch
+                ? `${linkedBatch.type} • ${linkedBatch.elapsed} • ${linkedBatch.status}`
+                : 'Harvest batch verified for 6-hour freshness window.';
+        }
+
+        function jumpToLinkedBatch() {
+            const code = document.getElementById('ord-linked-batch-code').textContent.trim();
+            document.getElementById('batch-input').value = code;
+            verifyBatch();
+            switchTrackerMode('batch');
+        }
+
+        // ---------- 6-HOUR PROOF TRACKER ----------
+        function renderBatchChips() {
+            document.getElementById('batch-chips-container').innerHTML = Object.keys(BATCHES).map(code => `
+                <button onclick="document.getElementById('batch-input').value='${code}'; verifyBatch();"
+                        class="bg-white hover:bg-forest-50 border border-cream-200 text-forest-800 font-mono font-semibold px-2.5 py-1 rounded-lg transition-colors">
+                    ${code}
+                </button>`).join('');
+        }
+
+        async function verifyBatch() {
+            const code = document.getElementById('batch-input').value.trim().toUpperCase();
+            if (!BATCHES[code] && cloudConfigured()) { try { const r = await cloudJsonp({action:'batch',code}); if (r && r.ok && r.batch) { BATCHES[code]=r.batch; } } catch (_) {} }
+            const batch = BATCHES[code];
+            if (!batch) {
+                showToast(`Batch "${code}" was not found. Check the batch ID and try again.`);
+                return;
+            }
+
+            document.getElementById('res-batch-code').textContent = batch.code;
+            document.getElementById('res-batch-meta').textContent = `Produce Type: ${batch.type}`;
+            document.getElementById('res-elapsed-time').textContent = batch.elapsed;
+            document.getElementById('res-route-bar').style.width = batch.progress + '%';
+            document.getElementById('res-status-badge').innerHTML = `<i data-lucide="check-circle-2" class="w-3 h-3"></i> ${batch.status}`;
+            document.getElementById('res-notes').textContent = batch.notes;
+            document.getElementById('res-proof-source').textContent = batch.timestampSource || 'Legacy demo record; source not specified';
+            document.getElementById('res-harvest-location').textContent = batch.farmLocation || 'Farm location not provided';
+            document.getElementById('res-media-name').textContent = batch.mediaName ? `Media reference: ${batch.mediaName}` : 'No harvest media reference';
+            const liveLink = document.getElementById('res-live-location');
+            const gpsLink = document.getElementById('res-gps-trip');
+            liveLink.hidden = !batch.liveLocationUrl; liveLink.href = batch.liveLocationUrl || '#';
+            gpsLink.hidden = !batch.gpsTripUrl; gpsLink.href = batch.gpsTripUrl || '#';
+            document.getElementById('res-journey-empty').hidden = !!(batch.liveLocationUrl || batch.gpsTripUrl);
+
+            document.getElementById('res-timeline').innerHTML = batch.events.map(ev => `
+                <div class="flex gap-4 relative z-10">
+                    <div class="w-8 h-8 rounded-full ${ev.done ? 'bg-forest-700 text-white' : 'bg-cream-200 text-forest-600'} flex items-center justify-center shrink-0 border-2 border-white shadow-xs">
+                        <i data-lucide="${ev.done ? 'check' : 'clock'}" class="w-3.5 h-3.5"></i>
+                    </div>
+                    <div class="bg-cream-50/80 border border-cream-200 rounded-2xl p-3 flex-grow">
+                        <div class="flex flex-wrap items-center justify-between gap-1">
+                            <h5 class="font-semibold text-sm text-forest-900">${ev.title}</h5>
+                            <span class="font-mono text-xs font-bold text-forest-700 bg-forest-100 px-2 py-0.5 rounded-md">${ev.time}</span>
+                        </div>
+                        <p class="text-xs text-forest-600 mt-1">${ev.desc}</p>
+                    </div>
+                </div>`).join('');
+
+            renderBatchCustomerProof(batch);
+            lucide.createIcons();
+        }
+
+        function formatProofDate(value) {
+            if (!value) return 'Pending';
+            const d = new Date(value);
+            return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true });
+        }
+
+        function getBatchEvent(batch, title) {
+            return (batch.events || []).find(e => e.title === title && e.done);
+        }
+
+        function renderBatchCustomerProof(batch) {
+            const harvestEvent = getBatchEvent(batch, 'Dawn Harvest');
+            const packedEvent = getBatchEvent(batch, 'Packing & QC');
+            const dispatchEvent = getBatchEvent(batch, 'In Transit');
+            const deliveredEvent = getBatchEvent(batch, 'Delivered Fresh');
+            const harvestedAt = batch.harvestedAt || (harvestEvent && harvestEvent.recordedAt);
+            const deliveredAt = batch.deliveredAt || (deliveredEvent && deliveredEvent.recordedAt);
+            document.getElementById('res-harvest-at').textContent = formatProofDate(harvestedAt);
+            document.getElementById('res-packed-at').textContent = formatProofDate(batch.packedAt || (packedEvent && packedEvent.recordedAt));
+            document.getElementById('res-dispatched-at').textContent = formatProofDate(batch.dispatchedAt || (dispatchEvent && dispatchEvent.recordedAt));
+            document.getElementById('res-delivered-at').textContent = formatProofDate(deliveredAt);
+            const verdict = document.getElementById('res-six-hour-verdict');
+            const duration = document.getElementById('res-six-hour-duration');
+            const explanation = document.getElementById('res-six-hour-explanation');
+            if (harvestedAt && deliveredAt && !Number.isNaN(new Date(harvestedAt).getTime()) && !Number.isNaN(new Date(deliveredAt).getTime())) {
+                const mins = Math.max(0, Math.round((new Date(deliveredAt) - new Date(harvestedAt)) / 60000));
+                const hours = Math.floor(mins / 60), rem = mins % 60;
+                duration.textContent = `${hours} hrs ${rem} mins`;
+                const within = mins <= 360;
+                verdict.textContent = within ? 'Within 6-hour window' : 'Exceeded 6-hour window';
+                verdict.className = `text-xs font-bold rounded-full px-3 py-1 ${within ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`;
+                explanation.textContent = within ? `Delivered ${360 - mins} minutes inside the six-hour target.` : `Delivery exceeded the six-hour target by ${mins - 360} minutes.`;
+            } else if (harvestedAt) {
+                const mins = Math.max(0, Math.round((Date.now() - new Date(harvestedAt)) / 60000));
+                duration.textContent = `${Math.floor(mins / 60)} hrs ${mins % 60} mins elapsed`;
+                verdict.textContent = mins <= 360 ? 'In progress' : 'Six-hour target exceeded';
+                verdict.className = `text-xs font-bold rounded-full px-3 py-1 ${mins <= 360 ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800'}`;
+                explanation.textContent = 'Delivery has not yet been recorded. This is elapsed time, not a completed delivery result.';
+            } else {
+                duration.textContent = 'Not available';
+                verdict.textContent = 'Insufficient timestamps';
+                verdict.className = 'text-xs font-bold rounded-full px-3 py-1 bg-cream-200 text-forest-800';
+                explanation.textContent = 'A harvest and delivery timestamp are needed to calculate the six-hour result.';
+            }
+            const preview = document.getElementById('res-harvest-media-preview');
+            const photo = document.getElementById('res-harvest-photo');
+            const video = document.getElementById('res-harvest-video');
+            photo.classList.add('hidden'); video.classList.add('hidden');
+            const evidenceUrl = batch.mediaUrl || batch.mediaDataUrl || '';
+            if (evidenceUrl && batch.mediaType && batch.mediaType.startsWith('image/')) {
+                photo.src = evidenceUrl; photo.classList.remove('hidden'); preview.classList.remove('hidden');
+                document.getElementById('res-media-caption').textContent = `Harvest photo evidence: ${batch.mediaName || 'Uploaded image'}`;
+            } else if (evidenceUrl && batch.mediaType && batch.mediaType.startsWith('video/')) {
+                video.src = evidenceUrl; video.classList.remove('hidden'); preview.classList.remove('hidden');
+                document.getElementById('res-media-caption').textContent = `Harvest video evidence: ${batch.mediaName || 'Uploaded video'}`;
+            } else {
+                preview.classList.add('hidden'); photo.removeAttribute('src'); video.removeAttribute('src');
+            }
+        }
+
+        function getCurrentProofBatch() {
+            const code = document.getElementById('batch-input').value.trim().toUpperCase();
+            return BATCHES[code] || null;
+        }
+
+        function copyBatchProofLink() {
+            const batch = getCurrentProofBatch();
+            if (!batch) return showToast('Verify a batch first.');
+            const url = new URL(window.location.href); url.hash = `batch=${encodeURIComponent(batch.code)}`;
+            if (!/^https?:$/.test(window.location.protocol)) return showToast('Host this page before copying a customer QR link.');
+            navigator.clipboard?.writeText(url.href).then(() => showToast('Verification link copied.')).catch(() => showToast('Copy unavailable in this browser.'));
+        }
+
+        function shareBatchProofWhatsApp() {
+            const batch = getCurrentProofBatch();
+            if (!batch) return showToast('Verify a batch first.');
+            const url = new URL(window.location.href); url.hash = `batch=${encodeURIComponent(batch.code)}`;
+            const msg = `DawnPick produce journey proof 🌱\nBatch: ${batch.code}\nProduce: ${batch.type}\nHarvest: ${formatProofDate(batch.harvestedAt)}\nStatus: ${batch.status}\n${/^https?:$/.test(window.location.protocol) ? `Verify batch: ${url.href}` : 'Open the hosted DawnPick verification page and enter this batch ID.'}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        // ---------- FARMER ADMIN ----------
+        function updateLiveClock() {
+            document.getElementById('live-admin-clock').textContent = new Date().toLocaleString('en-IN', {
+                weekday: 'short', day: '2-digit', month: 'short', year: 'numeric',
+                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+            });
+        }
+
+        async function addProduceItem(e) {
+            e.preventDefault();
+            const name = document.getElementById('prod-name').value.trim();
+            const category = document.getElementById('prod-category').value;
+            const price = Number(document.getElementById('prod-price').value);
+            const unit = document.getElementById('prod-unit').value.trim();
+            if (!name || !Number.isFinite(price) || price <= 0 || !unit) return showToast('Enter a valid name, positive price and unit.');
+            const product = { id:'PRD-' + Date.now(), farmerId:CLOUD.farmerId || 'DEMO-FARMER', name, category, price, unit, image:CATEGORY_IMAGES[category] || CATEGORY_IMAGES['Boxes & Bundles'], desc:`Freshly harvested ${name.toLowerCase()} delivered within 6 hours of picking.`, active:true };
+            if (cloudConfigured()) {
+                try { await cloudPost('createProduct', product); showToast('Product submitted to DawnPick cloud. Refreshing shared catalog…'); setTimeout(refreshCloudData, 1800); }
+                catch(err) { return showToast(formatCloudError(err)); }
+            } else { PRODUCTS.unshift(product); saveState(); renderCategoryFilters(); renderProducts(); updateAdminKPIs(); showToast(`Added "${name}" locally. Configure cloud to share across devices.`); }
+            document.getElementById('add-produce-form').reset();
+        }
+
+        async function createHarvestBatch(e) {
+            e.preventDefault();
+            const customId = document.getElementById('admin-batch-id').value.trim().toUpperCase();
+            const type = document.getElementById('admin-produce-type').value.trim();
+            const notes = document.getElementById('admin-notes').value.trim();
+            const farmLocation = document.getElementById('admin-farm-location').value.trim();
+            const mediaInput = document.getElementById('admin-harvest-media');
+            const mediaFile = mediaInput.files && mediaInput.files[0] ? mediaInput.files[0] : null;
+            const liveLocationUrl = document.getElementById('admin-live-location').value.trim();
+            const gpsTripUrl = document.getElementById('admin-gps-trip').value.trim();
+            if (!type || !notes) return showToast('Produce type and harvest notes are required.');
+            if (mediaFile && mediaFile.size > 4 * 1024 * 1024) return showToast('For this pilot, choose a photo/video smaller than 4 MB.');
+            const now = new Date();
+            const batchCode = customId || `DP-${now.getFullYear()}-B${String(Date.now()).slice(-6)}`;
+            const batch = { code:batchCode, farmerId:CLOUD.farmerId || 'DEMO-FARMER', type, elapsed:'Active — Target Under 6 Hrs', progress:25, status:'Dawn Harvest Logged', notes, harvestedAt:now.toISOString(), timestampSource:cloudConfigured() ? 'Server received timestamp (Apps Script)' : 'Browser device clock (demo)', farmLocation, mediaName:mediaFile?.name || '', mediaType:mediaFile?.type || '', mediaUrl:'', liveLocationUrl, gpsTripUrl, events:[
+                {time:now.toLocaleTimeString('en-IN'),title:'Dawn Harvest',desc:`Harvest logged. Produce: ${type}.`,done:true,recordedAt:now.toISOString()},
+                {time:'Pending',title:'Packing & QC',desc:'Quality check and QR sticker labeling.',done:false},
+                {time:'Pending',title:'In Transit',desc:'Direct route dispatch from farm.',done:false},
+                {time:'Pending',title:'Delivered Fresh',desc:'Awaiting final doorstep confirmation.',done:false}
+            ]};
+            if (cloudConfigured()) {
+                try {
+                    let media = null;
+                    if (mediaFile) media = {name:mediaFile.name,mimeType:mediaFile.type,base64:await fileAsBase64(mediaFile)};
+                    await cloudPost('createBatch', { ...batch, media });
+                    showToast('Harvest batch submitted. Saving evidence to Google Drive…');
+                    setTimeout(refreshCloudData, 2200);
+                } catch(err) { return showToast(formatCloudError(err)); }
+            } else {
+                BATCHES[batchCode] = batch; saveState(); renderBatchChips(); renderJourneyBatchOptions(); updateAdminKPIs();
+                showToast('Batch saved locally. Connect Google Sheets to share it with customers.');
+            }
+            lastGeneratedBatchCode = batchCode;
+            const verifyUrl = new URL(window.location.href); verifyUrl.hash = `batch=${encodeURIComponent(batchCode)}`;
+            const qrPayload = /^https?:$/.test(window.location.protocol) ? verifyUrl.href : `DawnPick | Batch: ${batchCode} | Produce: ${type}`;
+            document.getElementById('qr-public-link').textContent = /^https?:$/.test(window.location.protocol) ? `Customer verification URL: ${verifyUrl.href}` : 'Host this HTML file to create a customer verification URL.';
+            document.getElementById('generated-qr-wrapper').classList.remove('hidden');
+            document.getElementById('qr-batch-title').textContent = batchCode;
+            document.getElementById('qr-image').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(qrPayload)}`;
+            document.getElementById('qr-type-label').textContent = type;
+            document.getElementById('qr-timestamp-label').textContent = `Harvest logged: ${now.toLocaleString('en-IN')}`;
+            document.getElementById('admin-batch-id').value = ''; document.getElementById('admin-harvest-media').value = '';
+        }
+
+        function captureFarmLocation() {
+            if (!navigator.geolocation) { showToast('GPS is not available in this browser.'); return; }
+            showToast('Requesting device location permission…');
+            navigator.geolocation.getCurrentPosition(pos => {
+                const url = `https://www.google.com/maps?q=${pos.coords.latitude},${pos.coords.longitude}`;
+                document.getElementById('admin-farm-location').value = `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`;
+                document.getElementById('admin-live-location').value = url;
+                showToast('Farm coordinates captured.');
+            }, () => showToast('Location permission denied or unavailable.'), { enableHighAccuracy: true, timeout: 10000 });
+        }
+
+        function shareHarvestWhatsApp() {
+            const batch = lastGeneratedBatchCode ? BATCHES[lastGeneratedBatchCode] : null;
+            const type = document.getElementById('admin-produce-type').value.trim();
+            const location = document.getElementById('admin-farm-location').value.trim() || 'Farm location not added';
+            const stamp = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'medium' });
+            const msg = `Good morning! DawnPick harvest update 🌱\nProduce: ${type}\nFarm: ${location}\nHarvest logged: ${stamp}\n${batch ? `Batch: ${batch.code}\n` : ''}Fresh harvest is being packed for delivery. We will share the live vehicle location during transit.\n\nNote: timestamp shown is recorded by the app device in this demo.`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function renderJourneyBatchOptions() {
+            const select = document.getElementById('journey-batch-select');
+            if (!select) return;
+            const ids = Object.keys(BATCHES);
+            select.innerHTML = ids.map(id => `<option value="${id}">${id} — ${BATCHES[id].type}</option>`).join('');
+        }
+
+        function recordBatchMilestone(stage) {
+            const code = document.getElementById('journey-batch-select').value;
+            const batch = BATCHES[code];
+            if (!batch) { showToast('Create or select a batch first.'); return; }
+            const now = new Date();
+            const time = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+            const descriptions = {
+                'Packing & QC': 'Produce quality checked, packed and QR-labeled.',
+                'In Transit': 'Vehicle dispatched. Share WhatsApp live location with customers or attach the vehicle tracker trip link.',
+                'Delivered Fresh': 'Delivery completion recorded at the customer / apartment hub.'
+            };
+            if (batch.events.some(e => e.title === stage && e.done)) { showToast(`${stage} is already recorded.`); return; }
+            batch.events.push({ time, title: stage, desc: descriptions[stage], done: true, recordedAt: now.toISOString() });
+            batch[({ 'Packing & QC': 'packedAt', 'In Transit': 'dispatchedAt', 'Delivered Fresh': 'deliveredAt' })[stage]] = now.toISOString();
+            const completed = ['Dawn Harvest', 'Packing & QC', 'In Transit', 'Delivered Fresh'].filter(x => batch.events.some(e => e.title === x && e.done)).length;
+            batch.progress = Math.round(completed / 4 * 100);
+            batch.status = stage;
+            const harvest = batch.harvestedAt ? new Date(batch.harvestedAt) : null;
+            if (stage === 'Delivered Fresh' && harvest) {
+                const mins = Math.max(0, Math.round((now - harvest) / 60000));
+                batch.elapsed = `${Math.floor(mins / 60)} hrs ${mins % 60} mins`;
+                batch.status = mins <= 360 ? 'Delivered Within 6 Hours' : 'Delivered After 6 Hours';
+            } else if (harvest) {
+                const mins = Math.max(0, Math.round((now - harvest) / 60000));
+                batch.elapsed = `${Math.floor(mins / 60)} hrs ${mins % 60} mins (in progress)`;
+            }
+            if (cloudConfigured()) { cloudPost('recordMilestone', { code, stage }).then(()=>setTimeout(refreshCloudData,1500)).catch(err=>showToast(formatCloudError(err))); }
+            saveState(); renderBatchChips(); renderJourneyBatchOptions();
+            if (document.getElementById('batch-input').value.trim().toUpperCase() === code) verifyBatch();
+            showToast(`${code}: ${stage} recorded.`);
+        }
+
+        function openGeneratedInTracker() {
+            if (!lastGeneratedBatchCode) return;
+            document.getElementById('batch-input').value = lastGeneratedBatchCode;
+            verifyBatch();
+            switchTab('tracker');
+        }
+
+        function renderAdminOrders() {
+            const tbody = document.getElementById('admin-orders-tbody');
+            if (ORDERS.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-forest-500">No orders yet.</td></tr>`;
+                return;
+            }
+            const batchOptions = Object.keys(BATCHES);
+            tbody.innerHTML = ORDERS.map((o, idx) => `
+                <tr class="hover:bg-cream-50/80 transition-colors">
+                    <td class="py-3 pr-3 whitespace-nowrap">
+                        <button onclick="openOrderInTracker('${o.id}')" class="font-mono font-bold text-forest-700 hover:underline">${o.id}</button>
+                    </td>
+                    <td class="py-3 pr-3">
+                        <div class="font-semibold text-forest-900">${o.name}</div>
+                        <div class="text-[11px] text-forest-500">${o.address} • ${o.slot}</div>
+                    </td>
+                    <td class="py-3 pr-3 text-forest-800 max-w-[180px]">${o.items}</td>
+                    <td class="py-3 pr-3 whitespace-nowrap">
+                        <div class="flex items-center gap-1">
+                            <input type="text" id="batch-link-${idx}" value="${o.batchId || ''}" list="batch-datalist-${idx}"
+                                   class="w-28 bg-cream-50 border border-cream-200 rounded-lg px-2 py-1 font-mono text-[11px] uppercase">
+                            <datalist id="batch-datalist-${idx}">
+                                ${batchOptions.map(b => `<option value="${b}">`).join('')}
+                            </datalist>
+                            <button onclick="assignOrderBatch(${idx})" class="bg-forest-100 hover:bg-forest-200 text-forest-800 font-semibold px-2 py-1 rounded-lg text-[10px]">
+                                Link
+                            </button>
+                        </div>
+                    </td>
+                    <td class="py-3 pr-3 whitespace-nowrap">
+                        <div class="font-semibold">${o.status || 'Awaiting Payment'}</div><div class="text-[10px] text-forest-600">Payment: ${o.paymentStatus || 'Pending'}</div>
+                        ${o.paymentReference ? `<div class="text-[10px] font-mono">UTR: ${escapeCustomerText(o.paymentReference)}</div>` : ''}
+                        ${o.paymentStatus === 'Submitted' ? `<div class="text-[10px] text-amber-700 mt-1">Awaiting DawnPick payment verification</div>` : ''}
+                    </td>
+                    <td class="py-3 text-right font-bold text-forest-900 whitespace-nowrap">₹${o.total}</td>
+                </tr>`).join('');
+        }
+
+        function updateOrderStatus(idx, newStatus) {
+            const order = ORDERS[idx];
+            if (!order) return;
+            const nowTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+            order.status = newStatus;
+            order.history = order.history || [];
+            order.history.push({ stage: newStatus, time: nowTime, note: 'Updated from Farmer Portal.' });
+            saveState();
+            if (document.getElementById('order-track-input').value.trim().toUpperCase() === order.id) {
+                verifyOrder();
+            }
+            showToast(`${order.id} → ${newStatus}`);
+        }
+
+        function assignOrderBatch(idx) {
+            const order = ORDERS[idx];
+            const input = document.getElementById(`batch-link-${idx}`);
+            if (!order || !input) return;
+            const batchCode = input.value.trim().toUpperCase();
+            const nowTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+            order.batchId = batchCode;
+            order.history = order.history || [];
+            order.history.push({ stage: 'Harvest Linked', time: nowTime, note: `Assigned batch ${batchCode}.` });
+            saveState();
+            if (document.getElementById('order-track-input').value.trim().toUpperCase() === order.id) {
+                verifyOrder();
+            }
+            showToast(`Linked ${order.id} to ${batchCode}`);
+        }
+
+        function openOrderInTracker(orderId) {
+            switchTrackerMode('order');
+            document.getElementById('order-track-input').value = orderId;
+            verifyOrder();
+            switchTab('tracker');
+        }
+
+        function updateAdminKPIs() {
+            document.getElementById('kpi-products').textContent = PRODUCTS.length;
+            document.getElementById('kpi-batches').textContent = Object.keys(BATCHES).length;
+        }
+
+        // ---------- TOAST ----------
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2600);
+        }
+        // Restore public cloud data on explicit customer refresh; no credentials are required for reads.
+        window.addEventListener('focus', () => { if (cloudConfigured()) refreshCloudData(); });
+    </script>
+</body>
+</html>
