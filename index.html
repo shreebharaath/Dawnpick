@@ -109,12 +109,14 @@
                     <span class="w-2 h-2 rounded-full bg-green-500 live-dot"></span>
                     Track &amp; Proof
                 </button>
-                <button onclick="switchTab('admin')" id="nav-admin" class="px-4 py-1.5 rounded-full text-sm font-medium transition-all text-forest-800 hover:bg-cream-200 flex items-center gap-1.5">
+                <button onclick="switchTab('admin')" id="nav-admin" class="hidden px-4 py-1.5 rounded-full text-sm font-medium transition-all text-forest-800 hover:bg-cream-200 flex items-center gap-1.5">
                     <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
                     Farmer Admin
                 </button>
             </nav>
 
+            <!-- Separate farmer portal entry; admin navigation appears only after successful farmer login. -->
+            <button onclick="openFarmerLogin()" class="hidden sm:flex items-center gap-1 text-forest-700 px-2 py-2 rounded-full text-xs font-semibold hover:bg-forest-50"><i data-lucide="sprout" class="w-4 h-4"></i> Farmer Login</button>
             <!-- Customer Account Button -->
             <button onclick="openCustomerAccount()" class="hidden sm:flex items-center gap-1.5 text-forest-800 px-2 py-2 rounded-full text-xs font-semibold hover:bg-forest-50"><i data-lucide="user-round" class="w-4 h-4"></i> My Account</button>
             <!-- Cart Trigger Button -->
@@ -133,11 +135,24 @@
             <button onclick="switchTab('tracker')" id="mob-nav-tracker" class="flex-1 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 text-forest-800 bg-cream-100">
                 <span class="w-2 h-2 rounded-full bg-green-500 live-dot"></span> Track
             </button>
-            <button onclick="switchTab('admin')" id="mob-nav-admin" class="flex-1 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 text-forest-800 bg-cream-100">
+            <button onclick="switchTab('admin')" id="mob-nav-admin" class="hidden flex-1 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 text-forest-800 bg-cream-100">
                 <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Admin
             </button>
+        <button onclick="openFarmerLogin()" class="md:hidden text-[11px] text-forest-700 font-semibold px-3 pb-2">Farmer Login</button>
         </div>
     </header>
+
+    <!-- Farmer sign-in modal: separate from customer email OTP account. -->
+    <div id="farmer-login-modal" class="hidden fixed inset-0 z-[80] bg-black/50 p-4 flex items-center justify-center">
+      <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl space-y-4">
+        <div class="flex items-center justify-between"><div><h3 class="font-serif text-xl font-bold text-forest-900">Farmer Login</h3><p class="text-xs text-forest-600 mt-1">Sign in with the credentials provided by DawnPick.</p></div><button onclick="closeFarmerLogin()" class="text-2xl text-forest-500" aria-label="Close">×</button></div>
+        <label class="block text-xs font-semibold text-forest-800">Apps Script Web App URL<input id="farmer-login-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="mt-1 w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-sm"></label>
+        <label class="block text-xs font-semibold text-forest-800">Farmer ID<input id="farmer-login-id" autocomplete="username" placeholder="FRM-XXXXXXXX" class="mt-1 w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-sm"></label>
+        <label class="block text-xs font-semibold text-forest-800">Access Token<input id="farmer-login-token" type="password" autocomplete="current-password" placeholder="Your private farmer token" class="mt-1 w-full rounded-xl border border-cream-200 bg-cream-50 px-3 py-2 text-sm"></label>
+        <p id="farmer-login-status" class="text-xs text-forest-600" role="status">Customer accounts use email OTP under My Account.</p>
+        <button id="farmer-login-submit" onclick="farmerLogin()" class="w-full rounded-xl bg-forest-700 px-4 py-3 text-sm font-semibold text-white">Sign in to Farmer Portal</button>
+      </div>
+    </div>
 
     <!-- ==================== MAIN CONTENT AREA ==================== -->
     <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
@@ -466,6 +481,7 @@
                     <h2 class="font-serif text-2xl sm:text-3xl font-bold text-forest-900">Farmer Admin Dashboard</h2>
                     <p class="text-sm text-forest-600">Manage your produce catalogue and log harvest batches with QR-verifiable proof.</p>
                 </div>
+                <button type="button" onclick="farmerLogout()" class="rounded-full border border-forest-200 px-3 py-1.5 text-xs font-semibold text-forest-700">Sign out</button>
                 <span class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1.5 rounded-full self-start" id="admin-storage-label">
                     <i data-lucide="database" class="w-3.5 h-3.5"></i> Demo / Local mode
                 </span>
@@ -876,9 +892,56 @@
             }
         }
 
+        // ---------- SEPARATE FARMER AUTHENTICATION ----------
+        let FARMER_AUTHENTICATED = false;
+        function openFarmerLogin() {
+            const saved = (()=>{try{return JSON.parse(localStorage.getItem(CLOUD_SETTINGS_KEY)||'{}')}catch(_){return {}}})();
+            document.getElementById('farmer-login-url').value = saved.apiUrl || '';
+            document.getElementById('farmer-login-id').value = saved.farmerId || '';
+            document.getElementById('farmer-login-token').value = '';
+            document.getElementById('farmer-login-status').textContent = 'Customer accounts use email OTP under My Account.';
+            document.getElementById('farmer-login-modal').classList.remove('hidden');
+        }
+        function closeFarmerLogin(){ document.getElementById('farmer-login-modal').classList.add('hidden'); }
+        async function farmerLogin(){
+            const url=document.getElementById('farmer-login-url').value.trim();
+            const id=document.getElementById('farmer-login-id').value.trim().toUpperCase();
+            const token=document.getElementById('farmer-login-token').value.trim();
+            const status=document.getElementById('farmer-login-status');
+            const btn=document.getElementById('farmer-login-submit');
+            if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(url)) { status.textContent='Enter the deployed Apps Script Web App URL ending in /exec.'; return; }
+            if(!id || !token){status.textContent='Enter both Farmer ID and access token.';return;}
+            btn.disabled=true; btn.textContent='Verifying…'; status.textContent='Checking farmer credentials securely…';
+            try{
+                const rid=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b=>b.toString(16).padStart(2,'0')).join('');
+                await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'farmerLogin',farmerId:id,token,payload:{},requestId:rid})});
+                let result=null;
+                for(let i=0;i<8;i++){
+                    await new Promise(r=>setTimeout(r,650));
+                    const response=await new Promise((resolve,reject)=>{
+                        const cb='dp_login_'+Math.random().toString(36).slice(2), script=document.createElement('script'), timer=setTimeout(()=>{delete window[cb];script.remove();reject(new Error('Login verification timed out.'));},8000);
+                        window[cb]=data=>{clearTimeout(timer);delete window[cb];script.remove();resolve(data)};
+                        const u=new URL(url);u.searchParams.set('action','result');u.searchParams.set('rid',rid);u.searchParams.set('callback',cb);script.onerror=()=>{clearTimeout(timer);delete window[cb];script.remove();reject(new Error('Could not contact Apps Script.'))};script.src=u.toString();document.head.appendChild(script);
+                    });
+                    if(response && !response.pending){result=response;break;}
+                }
+                if(!result || !result.ok) throw new Error(result?.error || 'Could not verify farmer login.');
+                CLOUD={apiUrl:url,farmerId:id,token}; localStorage.setItem(CLOUD_SETTINGS_KEY,JSON.stringify({apiUrl:url,farmerId:id}));
+                FARMER_AUTHENTICATED=true;
+                ['nav-admin','mob-nav-admin'].forEach(x=>document.getElementById(x).classList.remove('hidden'));
+                document.getElementById('cloud-api-url').value=url; document.getElementById('cloud-farmer-id').value=id; document.getElementById('cloud-farmer-token').value='';
+                status.textContent='Welcome, '+(result.result?.name || 'Farmer')+'.';
+                closeFarmerLogin(); updateCloudBadge('Farmer signed in',true); await refreshCloudData(); switchTab('admin');
+            }catch(err){status.textContent=err.message || 'Farmer login failed.';}
+            finally{btn.disabled=false;btn.textContent='Sign in to Farmer Portal';}
+        }
+        function farmerLogout(){ FARMER_AUTHENTICATED=false; CLOUD.token=''; document.getElementById('cloud-farmer-token').value=''; ['nav-admin','mob-nav-admin'].forEach(x=>document.getElementById(x).classList.add('hidden')); switchTab('shop'); showToast('Farmer signed out.'); }
+
         // ---------- GOOGLE SHEETS + APPS SCRIPT INTEGRATION ----------
         const CLOUD_SETTINGS_KEY = 'dawnpick_cloud_settings_v1';
-        let CLOUD = (() => { try { const c=JSON.parse(localStorage.getItem(CLOUD_SETTINGS_KEY) || '{}'); c.token=''; return c; } catch (_) { return {}; } })();
+        // Public Apps Script endpoint: required for customer OTP even when no farmer has logged in.
+        const DEFAULT_CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbxvweHp0rU3ZsJqyc6IlWmT6QR-euoACPYATEPrIdAQ-CMJ0igWXTiKAn4qCwu4P-bG/exec';
+        let CLOUD = (() => { try { const c=JSON.parse(localStorage.getItem(CLOUD_SETTINGS_KEY) || '{}'); c.token=''; c.apiUrl=c.apiUrl || DEFAULT_CLOUD_API_URL; return c; } catch (_) { return {apiUrl:DEFAULT_CLOUD_API_URL}; } })();
         function cloudConfigured() { return !!(CLOUD.apiUrl && /^https:\/\/script\.google\.com\/macros\/s\//.test(CLOUD.apiUrl)); }
         function cloudWriteReady() { return cloudConfigured() && !!(CLOUD.farmerId && CLOUD.token); }
         function updateCloudBadge(message, good=false) {
@@ -964,6 +1027,7 @@
 
         // ---------- TAB SWITCHING ----------
         function switchTab(tabId) {
+            if (tabId === 'admin' && !FARMER_AUTHENTICATED) { openFarmerLogin(); return; }
             ['shop', 'tracker', 'admin'].forEach(t => {
                 document.getElementById(`tab-${t}`).classList.add('hidden');
                 const dBtn = document.getElementById(`nav-${t}`);
@@ -1128,7 +1192,7 @@
             return Array.from(bytes).map(b=>b.toString(16).padStart(2,'0')).join('');
         }
         async function customerApi(action, payload) {
-            if (!cloudConfigured()) throw new Error('Customer accounts require the deployed Apps Script URL. Configure it in Farmer Admin first.');
+            if (!cloudConfigured()) throw new Error('Customer sign-in service is temporarily unavailable. Please try again later.');
             const requestId = newRequestId();
             await fetch(CLOUD.apiUrl, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action, requestId, payload})});
             for (let i=0;i<12;i++) {
