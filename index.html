@@ -1083,6 +1083,7 @@
         function renderCategoryFilters() {
             const categories = ['All', ...new Set(PRODUCTS.map(p => p.category))];
             const container = document.getElementById('category-filters');
+            if (!container) return;
             container.innerHTML = categories.map(cat => {
                 const isActive = activeCategory === cat;
                 return `<button onclick="setCategory('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border ${
@@ -1104,9 +1105,11 @@
                 ? PRODUCTS
                 : PRODUCTS.filter(p => p.category === activeCategory);
 
-            document.getElementById('catalog-count').textContent = `${PRODUCTS.length} item${PRODUCTS.length === 1 ? '' : 's'} available`;
+            const count = document.getElementById('catalog-count');
+            if (count) count.textContent = `${PRODUCTS.length} item${PRODUCTS.length === 1 ? '' : 's'} available`;
 
             const container = document.getElementById('product-cards-container');
+            if (!container) return;
             container.innerHTML = filtered.map(p => `
                 <div class="bg-white border border-cream-200 rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
                     <div class="h-36 relative overflow-hidden bg-forest-50">
@@ -1390,17 +1393,28 @@
         }
 
         function renderOrderChips() {
+            // The order quick-chip section was removed from the customer UI.
+            // Keep this renderer safe for older layouts and avoid aborting app startup.
             const container = document.getElementById('order-chips-container');
-            container.innerHTML = ORDERS.slice(0, 6).map(o => `
-                <button onclick="document.getElementById('order-track-input').value='${o.id}'; verifyOrder();"
-                        class="bg-white hover:bg-forest-50 border border-cream-200 text-forest-800 font-mono font-semibold px-2.5 py-1 rounded-lg transition-colors">
-                    ${o.id}
-                </button>`).join('');
+            if (!container) return;
+
+            container.innerHTML = (Array.isArray(ORDERS) ? ORDERS : []).slice(0, 6).map(o => {
+                const id = escapeCustomerText(o?.id || '');
+                return `
+                    <button type="button"
+                            onclick="document.getElementById('order-track-input').value='${id}'; verifyOrder();"
+                            class="bg-white hover:bg-forest-50 border border-cream-200 text-forest-800 font-mono font-semibold px-2.5 py-1 rounded-lg transition-colors">
+                        ${id}
+                    </button>`;
+            }).join('');
         }
 
         function verifyOrder() {
-            const code = document.getElementById('order-track-input').value.trim().toUpperCase();
-            const order = ORDERS.find(o => o.id.toUpperCase() === code);
+            const input = document.getElementById('order-track-input');
+            if (!input) return;
+            const code = input.value.trim().toUpperCase();
+            if (!code) return;
+            const order = (Array.isArray(ORDERS) ? ORDERS : []).find(o => String(o.id || '').toUpperCase() === code);
             if (!order) {
                 showToast(`Order "${code}" was not found. Check the order ID and try again.`);
                 return;
@@ -1460,7 +1474,9 @@
 
         // ---------- 6-HOUR PROOF TRACKER ----------
         function renderBatchChips() {
-            document.getElementById('batch-chips-container').innerHTML = Object.keys(BATCHES).map(code => `
+            const container = document.getElementById('batch-chips-container');
+            if (!container) return;
+            container.innerHTML = Object.keys(BATCHES).map(code => `
                 <button onclick="document.getElementById('batch-input').value='${code}'; verifyBatch();"
                         class="bg-white hover:bg-forest-50 border border-cream-200 text-forest-800 font-mono font-semibold px-2.5 py-1 rounded-lg transition-colors">
                     ${code}
