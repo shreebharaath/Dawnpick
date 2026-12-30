@@ -11,6 +11,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script>window.lucide = window.lucide || { createIcons() {} };</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -680,8 +682,21 @@
             const host = document.getElementById('customer-order-history'); host.textContent = 'Loading…';
             try {
                 const r = await customerApi('customerGetOrders', { sessionToken: CUSTOMER_SESSION });
-                host.innerHTML = r.orders.length ? r.orders.map(o => `<div class="rounded-xl border border-cream-200 bg-white p-3 text-xs"><div class="flex justify-between"><b>${escapeHtml(o.id)}</b><b>₹${Number(o.total).toFixed(2)}</b></div><p class="text-forest-600 mt-1">${escapeHtml(o.status)}</p></div>`).join('') : '<p class="text-xs text-forest-500">No orders yet.</p>';
+                const list = r.orders.slice().reverse();
+                ORDERS = list.map(o => ({ ...o, items: (o.items || []).map(i => `${i.qty}× ${i.name}`).join(', ') }));
+                host.innerHTML = list.length ? ORDERS.map(o => `<div class="rounded-xl border border-cream-200 bg-white p-3 text-xs space-y-1"><div class="flex justify-between"><b class="font-mono">${escapeHtml(o.id)}</b><b>₹${Number(o.total).toFixed(2)}</b></div><p>${escapeHtml(o.items)}</p><p class="text-forest-600">${escapeHtml(new Date(o.createdAt).toLocaleString('en-IN'))} · ${escapeHtml(o.slot)}</p><div class="flex justify-between"><span class="font-semibold">${escapeHtml(o.status)}</span>${o.paymentStatus === 'Pending' ? `<button onclick="reopenPayment('${escapeHtml(o.id)}')" class="underline font-bold">Pay now</button>` : ''}</div></div>`).join('') : '<p class="text-xs text-forest-500">No orders yet.</p>';
             } catch (e) { host.textContent = e.message; }
+        }
+        function reopenPayment(id) {
+            const o = ORDERS.find(x => x.id === id); if (!o) return;
+            CURRENT_PAYMENT_ORDER_ID = lastConfirmedOrderId = o.id;
+            ['checkout-form-section', 'cart-footer'].forEach(x => document.getElementById(x).classList.add('hidden'));
+            document.getElementById('cart-items-container').innerHTML = '';
+            document.getElementById('order-success-view').classList.remove('hidden');
+            document.getElementById('confirm-order-id').textContent = o.id;
+            document.getElementById('confirm-slot').textContent = o.slot;
+            document.getElementById('confirm-total').textContent = `₹${Number(o.total).toFixed(2)}`;
+            showUpiPayment(o.id, Number(o.total));
         }
         async function placeOrder() {
             if (ORDER_SUBMISSION_IN_PROGRESS || !CUSTOMER_SESSION) return showToast('Verify your email first.');
@@ -701,11 +716,22 @@
             } catch (e) { showToast(e.message); }
             finally { ORDER_SUBMISSION_IN_PROGRESS = false; btn.disabled = cart.length === 0; btn.textContent = 'Confirm Order'; }
         }
+        function makeQr(img, text) {
+            const box = document.createElement('div');
+            try {
+                new QRCode(box, { text, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M });
+                const c = box.querySelector('canvas'), out = document.createElement('canvas');
+                out.width = out.height = 272; const x = out.getContext('2d');
+                x.fillStyle = '#fff'; x.fillRect(0, 0, 272, 272); x.drawImage(c, 16, 16);
+                img.src = out.toDataURL();
+            } catch (_) { img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=' + encodeURIComponent(text); }
+        }
         function showUpiPayment(orderId, amount) {
             const uri = 'upi://pay?' + new URLSearchParams({ pa: DAWNPICK_UPI_ID, pn: 'DawnPick', am: amount.toFixed(2), cu: 'INR', tn: `DawnPick ${orderId}` }).toString();
             const img = document.getElementById('upi-qr-image');
-            img.onerror = () => { img.onerror = null; img.src = 'https://placehold.co/240x240/fff8e1/2a5135?text=UPI+' + encodeURIComponent(orderId); };
-            img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=' + encodeURIComponent(uri);
+            makeQr(img, uri);
+            document.getElementById('upi-utr-input').value = '';
+            document.getElementById('upi-payment-status').textContent = 'Payment remains pending until DawnPick verifies the credit.';
             document.getElementById('upi-pay-link').href = uri;
             document.getElementById('upi-amount').textContent = '₹' + amount.toFixed(2);
             document.getElementById('upi-note').textContent = orderId;
@@ -790,8 +816,7 @@
                 document.getElementById('qr-type-label').textContent = type;
                 document.getElementById('qr-timestamp-label').textContent = `Logged: ${now.toLocaleString('en-IN')}`;
                 const qrImg = document.getElementById('qr-image');
-                qrImg.onerror = () => { qrImg.onerror = null; qrImg.src = 'https://placehold.co/180x180/e2ece4/2a5135?text=' + encodeURIComponent(code); };
-                qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=6&data=${encodeURIComponent(verifyUrl.href)}`;
+                makeQr(qrImg, verifyUrl.href);
                 document.getElementById('generated-qr-wrapper').classList.remove('hidden');
                 await refreshCloudData(); showToast(`Batch ${code} logged with QR!`);
             } catch (err) { showToast(err.message); }
