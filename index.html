@@ -497,7 +497,7 @@
 
     <script>
         // --- CONFIGURATION: Replace with your deployed Google Apps Script /exec URL and UPI ID ---
-        const DEFAULT_CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbxvweHp0rU3ZsJqyc6IlWmT6QR-euoACPYATEPrIdAQ-CMJ0igWXTiKAn4qCwu4P-bG/exec';
+        const DEFAULT_CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbyp4p_r72INIXux-b1O8UcnlNIwF-fOdNcZWG4SpojgywjjBpWPzWhtsF44rayz7y37/exec';
         const DAWNPICK_UPI_ID = 'bharaath@okaxis';
         const CLOUD_SETTINGS_KEY = 'dawnpick_cloud_settings_v1';
         const ORDER_STAGES = ['Awaiting Payment', 'Payment Submitted', 'Payment Verified — DawnPick Fulfilment', 'Out for Delivery', 'Delivered'];
@@ -509,7 +509,7 @@
             'Boxes & Bundles': 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1000&q=85'
         };
 
-        let CLOUD = (() => { try { const c = JSON.parse(localStorage.getItem(CLOUD_SETTINGS_KEY) || '{}'); c.token = ''; c.apiUrl = c.apiUrl || DEFAULT_CLOUD_API_URL; return c; } catch (_) { return { apiUrl: DEFAULT_CLOUD_API_URL }; } })();
+        let CLOUD = (() => { try { const c = JSON.parse(localStorage.getItem(CLOUD_SETTINGS_KEY) || '{}'); c.token = ''; c.apiUrl = DEFAULT_CLOUD_API_URL; return c; } catch (_) { return { apiUrl: DEFAULT_CLOUD_API_URL }; } })();
         let PRODUCTS = [], BATCHES = {}, ORDERS = [], cart = [];
         let activeCategory = 'All', FARMER_AUTHENTICATED = false, CUSTOMER_SESSION = '', CUSTOMER_EMAIL = '';
         let lastGeneratedBatchCode = '', lastConfirmedOrderId = '', CURRENT_PAYMENT_ORDER_ID = '', ORDER_SUBMISSION_IN_PROGRESS = false, ACTIVE_CHECKOUT_KEY = '';
